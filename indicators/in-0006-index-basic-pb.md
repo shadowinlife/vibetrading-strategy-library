@@ -21,6 +21,12 @@ data_source: |
   ke-chuang-ban-pb（科创板市净率）、gz2000-pb（国证2000市净率）、sz000015-pb（上证红利市净率）。
   ClickHouse 映射：legulegu.series，series_id 约定 <endpoint_slug>:<param>:<field>，
   如 index-basic-pb:000300.SH:middlePb（ch-legulegu-sync 管道并行建设中，仅引用约定，不引用既有表数据）。
+  datahub 现成 key（2026-11-29 b2 补录，中位数 PB 口径）：hs300_pb（沪深300滚动市净率中位数）、
+  zz500_pb（中证500滚动市净率中位数）、hs1000_pb（中证1000滚动市净率中位数），
+  POST /api/get-aggregation-data/preview?token=（X-CSRF-TOKEN 头），series_id=chartKey 原值。
+  窗口（window_facts.json 实测）：hs300_pb 5276 点 1990-12-31→2026-11-27（146.9 点/年，混合密度，
+  月频统计前向填充/插值推断待核，1990 起点为早期回填推断）；zz500_pb/hs1000_pb 各 3241 点 2014-10-17→2026-11-27（267.6 点/年≈日频尺度）。
+  注意 hs1000_pb 的 name 是中证1000（key 前缀 hs 误导，以 name 为准）；datahub 中位数口径与产品页 middlePb 字段同源推断，数值未交叉核对。
 computation: |
   1. 选定指数代码 indexCode（参数表见口径说明）；
   2. GET /api/stockdata/index-basic-pb?indexCode=<code>&token=<MD5(当天 YYYY-MM-DD)>；
@@ -38,6 +44,9 @@ sources:
   - title: 乐咕乐股网：科创板市净率走势图（index-basic-pb 端点族）
     url: https://www.legulegu.com/stockdata/ke-chuang-ban-pb
     date: 2026-11-28
+  - title: 乐咕乐股网：数据中心 data-hub（hs300_pb/zz500_pb/hs1000_pb 中位数 PB 3 key，2026-11-28 preview 审计 free_json）
+    url: https://www.legulegu.com/stockdata/data-hub
+    date: 2026-11-29
 intended_use: A 股板块/宽基指数月频 PB 估值度量，亏损股密集板块（创业板/科创板）PE 失真时的替代估值锚，供 kn-0003 使用。
 limitations: |
   candidate 未验证。实测参数仅 000009.SH/000010.SH/000015.SH/000016.SH/000300.SH 五个通用指数代码；
@@ -46,7 +55,7 @@ limitations: |
   内容实为通用代码（000300.SH 或 000015.SH）的响应，不得当作该页面标题所指板块的数值引用。
   净资产口径（最新一期财报/剔除负净资产）未声明；月频滞后；站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 指数市净率系列（index-basic-pb）
@@ -69,6 +78,7 @@ updated: 2026-11-28
 - 样本示例（indexCode=000300.SH）：2005-04-29 pb=1.92、addPb=1.89、middlePb=1.71；2021-11-30 pb=5.1、addPb=1.55、middlePb=2.96（样本截断至前 200 点，全序列至 2026-11-27）。
 - 频率以接口日期序列为准：月频。
 - ClickHouse 映射：`legulegu.series`，series_id=`index-basic-pb:<indexCode>:<field>`（管道建设中，仅引用约定）。
+- datahub 现成 key（2026-11-29 b2 补录）：hs300_pb/zz500_pb/hs1000_pb 为指数滚动 PB **中位数**口径（name 明示），series_id=chartKey 原值；hs300_pb 5276 点 1990-12-31→2026-11-27（混合密度，前向填充推断），zz500_pb/hs1000_pb 各 3241 点 2014-10-17→2026-11-27（日频尺度）。hs1000_pb 实为中证1000（key 前缀 hs 误导）。preview 窗口非全历史，与产品页 middlePb 数值未交叉核对。
 
 ## 计算步骤
 

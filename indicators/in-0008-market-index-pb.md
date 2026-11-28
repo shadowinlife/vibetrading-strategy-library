@@ -20,6 +20,12 @@ data_source: |
   页面默认全A实例参数（候选 marketId=ALL）未测。
   ClickHouse 映射：legulegu.series，series_id 约定 <endpoint_slug>:<param>:<field>，
   如 market-index-pb:000300.XSHG:middlePB（ch-legulegu-sync 管道并行建设中，仅引用约定）。
+  datahub 现成 key（2026-11-29 b2 补录）：a_pb（a股等权市净率，不含北交所），
+  POST /api/get-aggregation-data/preview?token=（X-CSRF-TOKEN 头），series_id=chartKey 原值 a_pb。
+  窗口（window_facts.json 实测）：3987 点 2010-06-30→2026-11-27（243 点/年≈日频尺度；
+  产品页 market-index-pb 为月频，datahub 日频尺度点推断为前向填充，须采样核实）。
+  name 明示"不含北交所"——与产品页全A池口径（是否含北交所未声明）存在差异，数值不可直接互换；
+  等权口径与产品页 equalWeightAveragePB 同源推断，未交叉核对。指数中位数 PB 另见 in-0006 datahub 补录。
 computation: |
   1. 选 marketId（参数表见口径说明；全A实例须先探测确认）；
   2. GET /api/stock-data/market-index-pb?marketId=<id>&token=<MD5(当天 YYYY-MM-DD)>；
@@ -31,6 +37,9 @@ sources:
   - title: 乐咕乐股网：全部A股等权重&中位数市净率走势图（all-pb）
     url: https://www.legulegu.com/stockdata/all-pb
     date: 2026-11-28
+  - title: 乐咕乐股网：数据中心 data-hub（a_pb 等权PB不含北交所 1 key，2026-11-28 preview 审计 free_json，3987 点 2010-06-30→2026-11-27）
+    url: https://www.legulegu.com/stockdata/data-hub
+    date: 2026-11-29
 intended_use: A 股整体（或指定指数池）PB 估值温度的月频度量，与 PE 温度计（in-0007）组合判断估值与盈利质量。
 limitations: |
   candidate 未验证。实测参数仅 000009.XSHG/000010.XSHG/000015.XSHG/000016.XSHG/000300.XSHG；
@@ -39,7 +48,7 @@ limitations: |
   weightingAveragePB 在全部样本行恒为 0.0（疑似字段未提供），任何使用该字段的计算都会失真；
   净资产口径与负净资产处理未声明；月频滞后；站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 全A等权/中位数市净率系列（market-index-pb）
@@ -62,6 +71,7 @@ updated: 2026-11-28
 - **weightingAveragePB 全部样本行恒为 0.0**：疑似该字段未提供数据，禁止使用。
 - 频率以接口日期序列为准：月频。
 - ClickHouse 映射：`legulegu.series`，series_id=`market-index-pb:<marketId>:<field>`（管道建设中，仅引用约定）。
+- datahub 现成 key（2026-11-29 b2 补录）：a_pb（a股等权市净率，**不含北交所**，name 明示），series_id=chartKey 原值，3987 点 2010-06-30→2026-11-27（日频尺度，月频统计前向填充推断待核）。与产品页全A池口径差异（北交所）须注明；等权口径与 equalWeightAveragePB 同源推断未核对。
 
 ## 计算步骤
 

@@ -21,6 +21,13 @@ data_source: |
   子页面 hu-gu-tong（沪股通）/shen-gu-tong（深股通）/gang-gu-tong-hu/shen（港股通分通道）未单独验证。
   ClickHouse 映射：legulegu.series，无参数端点 param 段为 -（占位，不省略），series_id 如
   hu-shen-gang-tong-data:<channel>:<field>（channel/field 待采样后定；ch-legulegu-sync 管道并行建设中，仅引用约定）。
+  datahub 现成 key（2026-11-29 b2 补录，3 key）：hk_to_a_money（北向资金，亿）、a_to_hk_money（南向资金，亿）、
+  a_to_hk_acc_money（南向资金累计流入，亿），POST /api/get-aggregation-data/preview?token=（X-CSRF-TOKEN 头），
+  series_id=chartKey 原值。窗口（window_facts.json 实测）：三 key 均 1805 点 2019-01-31→2026-09-09
+  （237.3 点/年≈日频；末端 2026-09-09 滞后审计日约 2.5 个月）。
+  **口径断点同样适用**：hk_to_a_money name 虽写"北向资金"，2024-08-19 起北向为成交额口径（ACCESS.md），
+  该 key 跨断点前后量纲不同（净额 vs 总额），不得当单一净流入序列拼接；南向 a_to_hk_money 为净流入、
+  a_to_hk_acc_money 为累计流入（存量）。datahub 与产品页 items 内部字段未交叉核对。
 computation: |
   1. GET /stockdata/hu-shen-gang-tong-data?token=<MD5(当天 YYYY-MM-DD)>；
   2. 解析 items 与 indexDailies，先采样确定字段名与通道划分；
@@ -32,15 +39,20 @@ sources:
   - title: 乐咕乐股网：沪深港通净流入与成交额（hu-shen-gang-tong）
     url: https://www.legulegu.com/stockdata/hu-shen-gang-tong
     date: 2026-11-28
+  - title: 乐咕乐股网：数据中心 data-hub（hk_to_a_money/a_to_hk_money/a_to_hk_acc_money 3 key，2026-11-28 preview 审计 free_json，1805 点 2019-01-31→2026-09-09）
+    url: https://www.legulegu.com/stockdata/data-hub
+    date: 2026-11-29
 intended_use: 跨境资金动能度量：南向净流入观察内地资金配港意愿，北向成交额观察外资参与度（2024-08-19 后不再可得净流入）。
 limitations: |
   candidate 未验证。核心口径断点：北向 2024-08-19 起从净流入改为成交额（官方披露规则变化），
   前后段量纲不同（净额 vs 总额），直接拼接或跨段比较都是误用。
   响应内部字段未采样；分通道子页面未验证；日频推断未采样确认。
   2024-08-19 后"北向净流入"在任何来源都不可得，不得用成交额冒充净流入。
+  datahub 补录（2026-11-29）：3 key 为 preview 审计免费窗口（2019 起）非全历史，末端 2026-09-09 滞后约 2.5 个月；
+  hk_to_a_money 同样跨 2024-08-19 口径断点，name"北向资金"不得读作全程净流入；datahub 与产品页 items 未交叉核对。
   站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 沪深港通资金流向（hu-shen-gang-tong-data）
@@ -52,6 +64,7 @@ updated: 2026-11-28
 - 接口顶层键：indexDailies/items/user/vip（catalog.json 实测）；内部字段未采样。
 - 该端点同时是多个 jQuery 页的共享组件，页面归属以 hu-shen-gang-tong 为主。
 - ClickHouse 映射：`legulegu.series`，series_id=`hu-shen-gang-tong-data:<channel>:<field>`（待采样定名；管道建设中，仅引用约定）。
+- datahub 现成 key（2026-11-29 b2 补录，3 key）：hk_to_a_money（北向资金亿）/a_to_hk_money（南向资金亿）/a_to_hk_acc_money（南向累计流入亿），series_id=chartKey 原值，均 1805 点 2019-01-31→2026-09-09（日频，末端滞后约 2.5 个月）。**北向口径断点同样适用**：hk_to_a_money 跨 2024-08-19 前后为净额/总额两段，name"北向资金"不得读作全程净流入；南向为净流入/累计流入。datahub 与产品页 items 未交叉核对。
 
 ## 计算步骤
 

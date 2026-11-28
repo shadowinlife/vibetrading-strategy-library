@@ -17,6 +17,14 @@ data_source: |
   markets 标签说明：shipment 为全球半导体统计、SMH 为美股 ETF，闭集内取 us；对 A 股半导体板块为间接周期参照。
   ClickHouse 映射：legulegu.series，无参数端点 param 段为 -（占位，不省略），series_id 如
   semi-cycle:-:shipment3MA（ch-legulegu-sync 管道并行建设中，仅引用约定）。
+  datahub 现成 key（2026-11-29 b2 补录，10 key，glob semiconductor_shipment_*）：
+  POST /api/get-aggregation-data/preview?token=（X-CSRF-TOKEN 头），series_id=chartKey 原值。
+  窗口（window_facts.json 实测）：10 key 均 460 点 1987-03-01→2025-06-01（12 点/年≈月频，**停更 2025-06**）。
+  区域/口径（registry name 明示，单位十亿美元）：全球出货额3月移动平均（worldwide_3m_ma）、全球3mma同比（worldwide_yoy_3m_ma）、
+  美洲出货额3月移动平均（americas_3m_ma）、美洲同比（americas_yoy）、美洲3mma同比（americas_yoy_3m_ma）、
+  亚太出货额（asia_pacific）、亚太3月移动平均（asia_pacific_3m_ma）、亚太同比（asia_pacific_yoy）、亚太3mma同比（asia_pacific_yoy_3m_ma）、
+  日本出货额（japan）。区域+十亿美元口径与 SIA 全球半导体销售统计一致（原始来源推断为 SIA/WSTS，站点未声明转引路径）。
+  datahub 月频序列补充了产品页 semi-cycle dict（未采样）的字段语义与窗口事实；产品页 shipment3MA 与 datahub worldwide_3m_ma 同源推断，未交叉核对。
 computation: |
   1. GET /api/stockdata/semi-cycle?token=<MD5(当天 YYYY-MM-DD)>；
   2. 采样 dates/shipment3MA/smhXlpYoY 确定频率与字段语义；
@@ -28,14 +36,23 @@ sources:
   - title: 乐咕乐股网：半导体周期（semi-cycle）
     url: https://www.legulegu.com/stockdata/semi-cycle
     date: 2026-11-28
+  - title: 乐咕乐股网：数据中心 data-hub（semiconductor_shipment_* 10 key，2026-11-28 preview 审计 free_json，460 点 1987-03-01→2025-06-01 停更）
+    url: https://www.legulegu.com/stockdata/data-hub
+    date: 2026-11-29
+  - title: SIA 美国半导体行业协会（全球半导体销售统计原始来源，区域/十亿美元口径与 name 一致；推断，站点未声明转引路径）
+    url: https://www.semiconductors.org/
+    date: 2026-11-29
 intended_use: 全球半导体景气周期的位置度量，供半导体板块（含 A 股）盈利周期判断的宏观参照。
 limitations: |
   candidate 未验证。响应内部值未采样，字段语义全部按字段名推断；出货量来源（SIA/WSTS 等）未声明，
   不得虚构原始来源；smhXlpYoY 的 Xlp 含义未知；频率未核实。
   半导体周期是滞后确认指标（出货统计发布滞后），拐点识别晚于价格；
+  datahub 补录（2026-11-29）：10 key 停更 2025-06（last 2025-06-01，落后审计日 2026-11-28 约 18 个月），
+  不得用作当前周期读数；preview 窗口非全历史；原始来源 SIA/WSTS 为口径推断（站点未声明转引路径）；
+  产品页 dict 内部值仍未采样，datahub 与产品页数值未交叉核对。
   站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 半导体周期（semi-cycle）
@@ -46,6 +63,7 @@ updated: 2026-11-28
 - 顶层键来自 catalog.json 实测；内部值未采样，一切字段级语义待验证。
 - 出货量统计通常为月度（SIA 全球半导体销售口径常见），本接口来源未声明。
 - ClickHouse 映射：`legulegu.series`，series_id=`semi-cycle:-:<field>`（管道建设中，仅引用约定）。
+- **datahub 现成 key（2026-11-29 b2 补录，10 key）**：glob semiconductor_shipment_*，series_id=chartKey 原值，均 460 点 1987-03-01→2025-06-01（月频，**停更 2025-06**）。区域口径 name 明示：全球/美洲/亚太/日本 × 出货额/3月移动平均/同比/3mma同比，单位十亿美元。与 SIA 全球半导体销售统计口径一致（原始来源推断 SIA/WSTS，站点未声明转引路径）。datahub 补充了产品页 dict 未采样的字段语义与窗口；停更后不得用作"当前"周期读数。
 
 ## 计算步骤
 

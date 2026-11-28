@@ -21,6 +21,15 @@ data_source: |
   股息率=3.14（2026-10-30），自述序列起始 1973-05——页面文案事实，接口未验证。
   ClickHouse 映射：legulegu.series，series_id 约定 <endpoint_slug>:<param>:<field>，
   如 hs:HSU:pe、hs:HSCEI:dvRatio（ch-legulegu-sync 管道并行建设中，仅引用约定）。
+  datahub 现成 key（2026-11-29 b2 补录，7 key）：POST /api/get-aggregation-data/preview?token=
+  （X-CSRF-TOKEN 头），series_id=chartKey 原值。窗口（window_facts.json 实测）：
+  - hsi_pe（恒生指数平均市盈率）：8199 点 1972-03-31→2026-11-27（150 点/年混合密度，1972 异常起点回填推断，
+    密集段约 1993 起推断待核）——**HSI 本体 PE 现有审计 free_json 的 datahub 取数路径**（产品页 hsi-data 404 的补充）。
+  - hsi_dv（恒生指数股息率）：161 点 2012-03-31→2025-07-31（12.1 点/年≈月频，**停更/滞后 2025-07**）。
+  - hscei_dv/hsf_dv/hsp_dv/hsu_dv/hsci_dv（恒生中国企业/金融/地产/公共/工商指数股息率）：
+    各 286 点 2001-10-31→2025-07-31（12 点/年≈月频，**停更/滞后 2025-07**）。
+  datahub dv 族与产品页 hs?indexCode=<code> 的 dvRatio 字段同口径推断，但窗口末端不同
+  （datahub 2025-07-31 vs 产品页 2026-10-30），数值未交叉核对；hsci_dv name=恒生工商指数（与 b1 同歧义，口径待核）。
 computation: |
   1. 选 indexCode（HSCEI/HSCI/HSF/HSP/HSU 已实测；HSI 须先探测）；
   2. GET /api/stockdata/hs?indexCode=<code>&token=<MD5(当天 YYYY-MM-DD)>；
@@ -35,15 +44,20 @@ sources:
   - title: 乐咕乐股网：恒生指数市盈率页（market/hsi，页面 meta：PE=13.04@2026-10-30，接口未验证）
     url: https://www.legulegu.com/stockdata/market/hsi
     date: 2026-11-28
+  - title: 乐咕乐股网：数据中心 data-hub（hsi_pe + 恒生系列股息率 6 key 共 7 key，2026-11-28 preview 审计 free_json；dv 族停更 2025-07）
+    url: https://www.legulegu.com/stockdata/data-hub
+    date: 2026-11-29
 intended_use: 港股恒生系列指数的月频估值与股息率度量，长历史（1986 起）供港股长期估值分位与股息配置判断。
 limitations: |
   candidate 未验证。HSI 本体接口未验证（hsi-data 404，hs?indexCode=HSI 未测），13.04/3.14 仅为页面 meta 文案。
   五个页面样本同为 HSU 响应，其他指数的数值未采样；dvRatio 早期 0.0 为缺失；
   序列末端 2026-10-30（10 月末），11 月点未出——月频发布滞后。
   PE 整体法/剔除规则未声明；恒生系列分类（金融/地产/公用等）行业集中，估值不可与宽基直接比较。
+  datahub 补录（2026-11-29）：hsi_pe 为混合密度（1972 异常起点回填推断），dv 族 6 key 停更/滞后 2025-07-31，
+  不得用于 2025-08 后"当前"股息率读数；datahub 与产品页窗口/末端不同，数值未交叉核对；preview 窗口非全历史。
   站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 恒生系列指数市盈率与股息率（hs）
@@ -65,6 +79,7 @@ updated: 2026-11-28
 - 字段：pe/dvRatio/close；dvRatio 早期 0.0 为缺失（HSU 1986-01-31），close 后期才出现（HSU 2002-08-31=22408.98）。
 - 频率以接口日期序列为准：月频，末端 2026-10-30。
 - ClickHouse 映射：`legulegu.series`，series_id=`hs:<indexCode>:<field>`（管道建设中，仅引用约定）。
+- **datahub 现成 key（2026-11-29 b2 补录，7 key）**：series_id=chartKey 原值。hsi_pe（恒生指数平均PE，8199 点 1972-03-31→2026-11-27，混合密度早期回填推断）——HSI 本体 PE 现有审计 free_json 取数路径（产品页 hsi-data 404 的补充，但数值未与页面 meta 13.04 交叉核对）。股息率族 hsi_dv（161 点 2012-03-31→2025-07-31）、hscei_dv/hsf_dv/hsp_dv/hsu_dv/hsci_dv（各 286 点 2001-10-31→2025-07-31），均月频、**停更/滞后 2025-07-31**。datahub dv 与产品页 dvRatio 同口径推断，窗口末端不同（2025-07 vs 2026-10），未交叉核对。
 
 ## 计算步骤
 

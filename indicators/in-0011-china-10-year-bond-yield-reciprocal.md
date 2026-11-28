@@ -1,7 +1,7 @@
 ---
 id: in-0011
 type: indicator
-title: 十年期国债收益率倒数与A股PE中位数（china-10-year-bond-yield-data，股债性价比）
+title: 十年期国债收益率倒数与A股PE中位数（china-10-year-bond-yield-data）+ datahub 中国国债/LPR/信用利差族
 status: candidate
 markets: [ashare]
 asset_classes: [equity, bond, index]
@@ -21,6 +21,21 @@ data_source: |
   页面 meta（2026-11-27）：A股市盈率中位数 31.77，10年国债收益率 1.597。
   ClickHouse 映射：legulegu.series，无参数端点 param 段为 -（占位，不省略），series_id 如
   china-10-year-bond-yield-data:-:debtInterestRate（ch-legulegu-sync 管道并行建设中，仅引用约定）。
+  datahub 中国利率/债券族（2026-11-29 b2 补录，13 key）：POST /api/get-aggregation-data/preview?token=
+  （X-CSRF-TOKEN 头，≤20 key/批），series_id=chartKey 原值。窗口（window_facts.json 实测）：
+  - 中国国债收益率曲线短端/中段：cn_treasury_yield_m2/m3/m6/y5/y7（2月/3月/6月/5年/7年期），
+    各 4991 点 2006-09-27→2026-09-14（250 点/年≈日频）；10年期本体见产品页 debtInterestRate。
+  - PE 中位数 − 国债倒数差值：a_middle_ttm_pe_minus_1_divide_cn_10y（全a滚动PE中位数−1/10年国债利率）、
+    a_middle_lyr_pe_minus_1_divide_cn_10y（全a静态PE中位数−1/10年国债利率），各 8199 点 1972-03-31→2026-11-27
+    （150 点/年混合密度，1972 异常起点回填推断）；zzhl_lyr_pe_minus_1_divide_cn_10y（中证红利静态PE中位数−1/10年国债利率），
+    7209 点 1996-07-24→2026-11-27（237.6 点/年≈日频）。此三 key 是本条目"PE vs 利率倒数"比较的现成差值序列（站点已算好）。
+  - **命名陷阱：shibor_1year/shibor_5year 的 registry name 实为 LPR 贷款市场报价利率（1年期/5年期以上），不是 Shibor**。
+    各 6200 点 2001-02-28→2026-10-16（241.9 点/年≈日频尺度；LPR 月度报价，前向填充推断待核；
+    2001 起点早于 LPR 形成机制，早期为贷款基准利率回填推断）。原始来源：全国银行间同业拆借中心（LPR 受权公布）。
+  - 信用利差：enterprise_cn_treasury_yield_margin（AA企业债10年期−国债10年期）、
+    enterprise_cn_treasury_yield_margin_aaa（AAA企业债10年期−国债10年期），各 1600 点 2020-04-30→2026-09-14（251 点/年≈日频尺度）。
+  - y10_bond_etf（十年国债ETF 511260 同比%），8199 点 1972-03-31→2026-11-27（150 点/年混合密度；
+    511260 上市远晚于 1972，早期回填/占位推断，须核实）。
 computation: |
   1. GET /stockdata/china-10-year-bond-yield-data?token=<MD5(当天 YYYY-MM-DD)>；
   2. 解析月频序列；hs300PeMiddle=0.0 的行按缺失处理，不得当作真实零值；
@@ -32,15 +47,24 @@ sources:
   - title: 乐咕乐股网：十年期国债利率倒数与A股PE中位数走势（china-10-year-bond-yield）
     url: https://www.legulegu.com/stockdata/china-10-year-bond-yield
     date: 2026-11-28
+  - title: 乐咕乐股网：数据中心 data-hub（中国国债/LPR/信用利差/PE倒数差值/国债ETF 13 key，2026-11-28 preview 审计 free_json；shibor_* 实为 LPR）
+    url: https://www.legulegu.com/stockdata/data-hub
+    date: 2026-11-29
+  - title: 全国银行间同业拆借中心：LPR 贷款市场报价利率（datahub shibor_1year/shibor_5year 的原始来源，转引，站点未声明转引路径）
+    url: https://www.chinamoney.com.cn/
+    date: 2026-11-29
 intended_use: 经典股债轮动参考：以国债收益率倒数为"合理PE"锚，判断 A 股整体相对利率水平的高估/低估。
 limitations: |
   candidate 未验证。月频（非日频），短期择时滞后；hs300PeMiddle 早期行恒 0.0（缺失），
   2005 年起始段不可用；marketPe 的全A口径与中位数计算规则未随接口声明（页面文案称 PE 中位数）。
   "利率倒数=合理PE"隐含盈利收益率与国债收益率直接可比的假设，忽略股权风险溢价与盈利增长，
   低利率环境下参考线被动抬升，会把"利率低"误读为"股票便宜"。
+  datahub 补录（2026-11-29）：13 key 为 preview 审计免费窗口非全历史；shibor_* 实为 LPR（命名陷阱，以 name 为准）；
+  8199 点组 1972 起点、y10_bond_etf 早期段为回填/占位推断须核实；LPR 2019-08 形成机制改革前后口径不同（通用知识标注推断）；
+  信用利差仅 AA/AAA 两档，低评级利差不可得；差值序列（PE−倒数）为站点黑盒计算，窗口/口径未声明。
   站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 十年期国债收益率倒数与A股PE中位数
@@ -52,6 +76,8 @@ updated: 2026-11-28
 - marketPe 为 A 股 PE 中位数（页面 meta 2026-11-27 读数 31.77）；hs300PeMiddle 为沪深300 PE 中位数，早期行 0.0 是缺失不是零。
 - 频率以接口日期序列为准：**月频**（263 点，2005-01-31→2026-11-27）。
 - ClickHouse 映射：`legulegu.series`，series_id=`china-10-year-bond-yield-data:-:<field>`（无参数端点 param 段为 -（占位，不省略）；管道建设中，仅引用约定）。
+- **datahub 中国利率/债券族（2026-11-29 b2 补录，13 key）**：series_id=chartKey 原值。国债收益率曲线 cn_treasury_yield_m2/m3/m6/y5/y7（各 4991 点 2006-09-27→2026-09-14，日频）；PE中位数−国债倒数差值 a_middle_ttm/lyr_pe_minus_1_divide_cn_10y（各 8199 点 1972→2026-11-27）、zzhl_lyr_pe_minus_1_divide_cn_10y（7209 点 1996→2026-11-27）——本条目比较逻辑的现成差值序列；信用利差 enterprise_cn_treasury_yield_margin/_aaa（AA/AAA企业债10年−国债10年，各 1600 点 2020-04-30→2026-09-14）；y10_bond_etf（十年国债ETF 511260 同比，8199 点 1972→2026-11-27，早期回填推断）。
+- **命名陷阱（必须写明）**：shibor_1year/shibor_5year 实为 **LPR**（1年期/5年期以上，name 明示），不是 Shibor；各 6200 点 2001-02-28→2026-10-16，月度报价前向填充推断，2001 起点为贷款基准利率回填推断。原始来源全国银行间同业拆借中心。引用时以 name 为准，不得按 key 字面当 Shibor 用。
 
 ## 计算步骤
 

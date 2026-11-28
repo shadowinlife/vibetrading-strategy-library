@@ -21,6 +21,11 @@ data_source: |
   indexCodes 具体取值未测（探测 URL 参数为空）。
   ClickHouse 映射：legulegu.series，series_id 约定 <endpoint_slug>:<param>:<field>，
   如 middle-indicators:<申万行业代码>:netProfitYoYMedian（字段名待采样定；ch-legulegu-sync 管道并行建设中，仅引用约定）。
+  datahub 现成 key（2026-11-29 b2 补录）：mid_profit_all（全部a股 归母净利润同比增长(%)中位数），
+  POST /api/get-aggregation-data/preview?token=（X-CSRF-TOKEN 头），series_id=chartKey 原值 mid_profit_all。
+  窗口（window_facts.json 实测）：199 点 2008-12-31→2025-07-31（12 点/年≈月频尺度；盈利中位数按财报季推断季频，
+  月频尺度点可能为前向填充，须采样核实；**停更/滞后 2025-07**）。
+  这是全A汇总口径（非申万行业参数化），补充产品页 middle-indicators 未采样的全A实例；与产品页字段是否同源未交叉核对。
 computation: |
   1. 选申万二级/三级行业代码（indexCodes 取值须先探测确认）；
   2. GET /api/stockdata/middle-indicators?indexCodes=<codes>&token=<MD5(当天 YYYY-MM-DD)>；
@@ -35,14 +40,19 @@ sources:
   - title: 乐咕乐股网：景气度指标_净利润增长率(申万三级)（middle-avg-indicator/third-level）
     url: https://www.legulegu.com/stockdata/middle-avg-indicator/third-level
     date: 2026-11-28
+  - title: 乐咕乐股网：数据中心 data-hub（mid_profit_all 全A净利润增长中位数 1 key，2026-11-28 preview 审计 free_json，199 点 2008-12-31→2025-07-31 停更）
+    url: https://www.legulegu.com/stockdata/data-hub
+    date: 2026-11-29
 intended_use: 行业中观盈利景气的位置与拐头度量，中位数口径规避行业内大权重股扭曲，供行业比较与盈利周期判断。
 limitations: |
   candidate 未验证。响应内部值未采样，字段结构待确认；indexCodes 取值未测；频率未核实（季频推断）。
   净利润同比受基数效应主导（去年亏损/微利使同比爆炸），中位数缓解但不消除；
   财报发布滞后 1–4 个月，景气拐头确认晚于股价；申万分类版本修订使历史不可比。
+  datahub 补录（2026-11-29）：mid_profit_all 停更/滞后 2025-07（last 2025-07-31），不得用作当前景气读数；
+  月频尺度点是否季频前向填充未采样核实；preview 窗口非全历史；全A汇总口径与申万行业参数化口径不同，不可互换。
   站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 中观景气度指标（申万二/三级净利润增长中位数）
@@ -53,6 +63,7 @@ updated: 2026-11-28
 - 顶层键：indexCodeOfXAis/middleIndicatorItemMap（catalog.json 实测）；内部结构未采样。
 - 中位数 vs 整体法：中位数刻画"典型公司"的盈利景气，规避行业内权重股扭曲（与 in-0001 整体法估值互补）。
 - ClickHouse 映射：`legulegu.series`，series_id=`middle-indicators:<行业代码>:<field>`（字段待采样定名；管道建设中，仅引用约定）。
+- datahub 现成 key（2026-11-29 b2 补录）：mid_profit_all（全部a股归母净利润同比增长(%)中位数），series_id=chartKey 原值，199 点 2008-12-31→2025-07-31（月频尺度，季频统计前向填充推断待核，**停更/滞后 2025-07**）。全A汇总口径（非申万行业参数化），补充产品页未采样的全A实例；停更后不得用作当前景气读数。
 
 ## 计算步骤
 
