@@ -23,6 +23,11 @@ data_source: |
   rqmcl 8388.68+5326.11=13714.79 万股 = 页面"融券卖出量 13714.79(万股)"。
   ClickHouse 映射：legulegu.series，series_id 约定 <endpoint_slug>:<param>:<field>，
   如 margin-trading-data:0:rzye、margin-trading-data:1:rzrqye（ch-legulegu-sync 管道并行建设中，仅引用约定）。
+  datahub 现成 key（2026-11-29 b2 补录）：rzrqye（融资融券余额，两市合计口径），
+  POST /api/get-aggregation-data/preview?token=（X-CSRF-TOKEN 头），series_id=chartKey 原值 rzrqye。
+  窗口（window_facts.json 实测）：3987 点 2010-06-30→2026-11-27（243 点/年≈日频）——
+  **远长于产品页 margin-trading-data 匿名窗口（约 15 个月）**，是合计余额长历史的补充取数路径；
+  但 datahub 仅合计余额单序列，分交易所/融资买入/融券明细仍须产品页端点（短窗口）。数值与产品页两所合计未交叉核对。
 computation: |
   1. GET /stockdata/margin-trading-data?token=<MD5(当天 YYYY-MM-DD)>；
   2. 按 exchangeId 分组、按 date 升序重排（原始降序）；
@@ -37,14 +42,19 @@ sources:
   - title: 乐咕乐股网：融资融券余额(沪深)（rzrqye，页面 meta 用于单位交叉验证；其自有端点 rzrqye-data 404 未验证）
     url: https://www.legulegu.com/stockdata/rzrqye
     date: 2026-11-28
+  - title: 乐咕乐股网：数据中心 data-hub（rzrqye 合计余额 1 key，2026-11-28 preview 审计 free_json，3987 点 2010-06-30→2026-11-27）
+    url: https://www.legulegu.com/stockdata/data-hub
+    date: 2026-11-29
 intended_use: A 股杠杆资金规模与动能的日频度量，供 in-0003 两融背离子信号与杠杆情绪判断使用。
 limitations: |
   candidate 未验证。匿名窗口仅约 15 个月（2025-09-01 起），2010 年以来的完整历史不可得（全历史深度未验证，
   非会员时间窗限制疑似存在）；exchangeId 与沪/深映射未声明；rzrqye 页自有端点 404，合计口径靠页面 meta 交叉验证。
   融券字段（rqye/rqmcl）在 2024 年融券政策收紧后量级极小，历史比较须注意政策断点。
+  datahub 补录（2026-11-29）：rzrqye 合计余额长历史（2010 起）经 preview 可取，但仅合计单序列，
+  分交易所/融资买入/融券明细仍受产品页短窗口限制；datahub 与产品页数值未交叉核对；preview 窗口非全历史。
   站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 两融余额与资金变动（margin-trading-data）
@@ -56,6 +66,7 @@ updated: 2026-11-28
 - 样本最新行（2026-11-26）：exchangeId=0 rzye=11010.7、rzrqye=11197.32；exchangeId=1 rzye=9975.22、rzrqye=10079.23。
 - 匿名窗口：2025-09-01→2026-11-26（598 行）；更早历史未验证。
 - ClickHouse 映射：`legulegu.series`，series_id=`margin-trading-data:<exchangeId>:<field>`（管道建设中，仅引用约定）。
+- datahub 现成 key（2026-11-29 b2 补录）：rzrqye（融资融券余额合计），series_id=chartKey 原值，3987 点 2010-06-30→2026-11-27（日频）——长历史合计余额补充路径（产品页匿名窗口仅约 15 个月）；分交易所/明细仍走产品页短窗口。datahub 合计与产品页两所合计未交叉核对。
 
 ## 计算步骤
 
