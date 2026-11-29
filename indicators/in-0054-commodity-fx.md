@@ -1,16 +1,19 @@
 ---
 id: in-0054
 type: indicator
-title: 商品期货与宏观汇率系列（datahub 铜银期货/EIA 库存同比/美元指数/人民币中间价/美元智利比索，6 key）
+title: 商品期货与宏观汇率系列（datahub 铜银期货/EIA 库存水平与同比/美元指数/人民币中间价/美元智利比索，9 key）
 status: candidate
 markets: [ashare, us]
 asset_classes: [commodity, fx, macro]
 horizon: 日频尺度（EIA 库存周频发布），宏观需求与汇率观察
-related: [in-0022, in-0044]
+related: [in-0022, in-0044, in-0061]
 formula: |
   copper_price_future = COMEX 铜期货价格（name 原值"comex铜期货价格(hg=f)"，HG=F 合约标识）；
   silver_price_future = COMEX 白银期货价格。
   weekly_us_ending_stock_yoy = EIA 美国每周原油库存（不包括 SPR 战略石油储备）同比（%，name 明示）。
+  b3 补录（2026-11-29，3 key，窗口未实测）：weekly_us_ending_stock = EIA 美国每周原油库存（不包括 SPR）水平值；
+  weekly_us_cushing_ending_stock = EIA 库欣区美国每周原油库存（不包括 SPR）水平值；
+  weekly_us_cushing_ending_stock_yoy = EIA 库欣区美国每周原油库存（不包括 SPR）同比(%)（name 明示）。
   us_dollar_index = 美元指数（description：ICE 交易，美元对 6 货币加权几何平均：欧元 57.6%、日圆 13.6%、英镑 11.9%、
   加币 9.1%、瑞典克朗 4.2%、瑞士法郎 3.6%；期货或现货具体口径未声明，推断）。
   rmb_dollar_exhange_rate = 美元人民币汇率中间价（**key 拼写 exhange 为站点原值照抄，缺 c**；中间价为政策信号，非市场成交价）。
@@ -18,9 +21,11 @@ formula: |
 data_source: |
   legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
   须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 6 key：
+  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 9 key：
   copper_price_future、silver_price_future、weekly_us_ending_stock_yoy、us_dollar_index、rmb_dollar_exhange_rate、
-  usd_to_clp_currency_exchange。
+  usd_to_clp_currency_exchange；
+  b3 补录 3 key（pass2 精审 free_json，窗口未实测，无 window_facts 记录）：weekly_us_ending_stock、
+  weekly_us_cushing_ending_stock、weekly_us_cushing_ending_stock_yoy（EIA 库存水平与库欣区口径，周频发布前向填充推断待核）。
   频率与窗口以 window_facts.json（2026-11-28 preview 审计实测）为准，按 key 分组：
   - 日频尺度（261.7 点/年）：copper_price_future、silver_price_future、weekly_us_ending_stock_yoy
     各 1841 点 2018-08-31→2025-09-12。**停更/滞后 2025-09**（显著：末端 2025-09-12，距审计日 2026-11-28 已 14 个月余），
@@ -35,7 +40,7 @@ data_source: |
   与产品页端点族的 <endpoint_slug>:<param>:<field> 约定不同（ch-legulegu-sync 管道并行建设中，仅引用约定）。
 computation: |
   1. 按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)；
-  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 6 key 一批即可），限速 ≤1 请求/3 秒；
+  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 9 key 一批即可），限速 ≤1 请求/3 秒；
   3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族 6 key 已审计 free_json）；
   4. 按 key 落库，附 chartKey、窗口起点/末端与频率标签；key 拼写原样保留（rmb_dollar_exhange_rate 不改拼写）；
   5. 停更/滞后组（铜/银期货、EIA 库存同比，末端 2025-09-12）打滞后标记，当前分析禁用；
@@ -44,7 +49,7 @@ computation: |
   8. 输出附数据日期、停更说明与口径待核声明。
 unit: "铜期货推断为美元/磅（COMEX HG 惯例，通用知识标注推断）、白银期货推断为美元/盎司（站点未声明）；EIA 库存同比 %（name 明示）；美元指数为指数点（推断）；人民币中间价推断为人民币元/美元；USD/CLP 推断为智利比索/美元（报价方向待核）"
 sources:
-  - title: 乐咕乐股网：数据中心 data-hub（商品期货/汇率族 6 key，2026-11-28 逐 key preview 权限审计 free_json；美元指数期货/现货口径未声明、USD/CLP 报价源未声明，均标注推断）
+  - title: 乐咕乐股网：数据中心 data-hub（商品期货/汇率/EIA 库存族 9 key（b2 6 key 实测窗口 + b3 pass2 新 EIA 库存水平/库欣区 3 key 窗口未实测）；美元指数期货/现货口径未声明、USD/CLP 报价源未声明，均标注推断）
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
   - title: COMEX/CME 芝商所（铜期货 HG=F、白银期货，名称明示 comex；转引，站点未声明转引路径）
@@ -64,6 +69,8 @@ limitations: |
   人民币中间价是政策信号不是市场成交价，与即期市场价不可互换。USD/CLP 报价方向存疑（description 与通常报价惯例相反），
   核实前不得用于方向性判断。铜/银期货单位未声明（美元/磅、美元/盎司为惯例推断）；美元指数期货/现货口径未声明。
   key 拼写 rmb_dollar_exhange_rate 为站点原值（缺 c），引用须照抄。
+  b3 补录（2026-11-29）：EIA 库存水平/库欣区 3 key 窗口未实测，停更/滞后以实测为准，不得类比 weekly_us_ending_stock_yoy 停更 2025-09 事实；
+  库欣区库存为交割地口径，与全美库存不可互换；水平值单位（千桶/百万桶）站点未声明（EIA 惯例千桶推断）。
   markets 闭集限制下取 [ashare, us]（含人民币中间价）。站点免责声明：数据来自第三方自动采集，不保证准确。
 created: 2026-11-29
 updated: 2026-11-29
@@ -73,7 +80,7 @@ updated: 2026-11-29
 
 ## 口径说明
 
-- 显式 key 清单（机械匹配 registry free_json，共 **6 key**）：`copper_price_future`、`silver_price_future`、`weekly_us_ending_stock_yoy`、`us_dollar_index`、`rmb_dollar_exhange_rate`、`usd_to_clp_currency_exchange`。
+- 显式 key 清单（机械匹配 registry free_json，共 **9 key**）：`copper_price_future`、`silver_price_future`、`weekly_us_ending_stock_yoy`、`us_dollar_index`、`rmb_dollar_exhange_rate`、`usd_to_clp_currency_exchange`、`weekly_us_ending_stock`、`weekly_us_cushing_ending_stock`、`weekly_us_cushing_ending_stock_yoy`（后 3 key b3 补录，窗口未实测）。
 - name 对照（registry 原值）：copper_price_future=comex铜期货价格(hg=f)、silver_price_future=comex 白银期货、weekly_us_ending_stock_yoy=eia 美国每周原油库存（不包括spr) 同比(%)、us_dollar_index=美元指数、rmb_dollar_exhange_rate=美元人民币汇率中间价、usd_to_clp_currency_exchange=美元/智利比索汇率。
 - 窗口分组（window_facts.json 实测，频率按点数/年推断）：
 

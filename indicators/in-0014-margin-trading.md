@@ -12,6 +12,7 @@ formula: |
   rqye = 融券余额；rqmcl = 融券卖出量；rzrqye = 融资融券余额
   单位已交叉验证：金额字段为亿元，rqmcl 为万股（见口径说明）
   净融资买入 = rzmre − rzche（自算）
+  datahub 融资买入强度（b3 补录 2 key）：rzmre_divide_vol = 融资买入/成交额；rzmre_divide_total_mv = 融资买入(亿元)/总市值(亿元)（name 原值，口径待核）。
 data_source: |
   legulegu 端点 /stockdata/margin-trading-data?token=（margin-trading 页，jQuery 族；ACCESS.md 记两融属部分免 token 端点）。
   频率：日频；匿名窗口实测 598 行 = 2 交易所 × 299 交易日，2025-09-01→2026-11-26（约 15 个月，全历史深度未验证）。
@@ -28,6 +29,9 @@ data_source: |
   窗口（window_facts.json 实测）：3987 点 2010-06-30→2026-11-27（243 点/年≈日频）——
   **远长于产品页 margin-trading-data 匿名窗口（约 15 个月）**，是合计余额长历史的补充取数路径；
   但 datahub 仅合计余额单序列，分交易所/融资买入/融券明细仍须产品页端点（短窗口）。数值与产品页两所合计未交叉核对。
+  b3 补录（2026-11-29，2 key）：rzmre_divide_vol（全部a股 融资买入/成交额）、rzmre_divide_total_mv（全部a股 融资买入(亿元)/总市值(亿元)），
+  pass2 逐 key 精审 free_json，窗口未实测（无 window_facts 记录）。融资买入强度比值（相对成交/市值），
+  分子分母单位与合计口径站点未声明，使用前须核实；与产品页 rzmre 未交叉核对。
 computation: |
   1. GET /stockdata/margin-trading-data?token=<MD5(当天 YYYY-MM-DD)>；
   2. 按 exchangeId 分组、按 date 升序重排（原始降序）；
@@ -42,7 +46,7 @@ sources:
   - title: 乐咕乐股网：融资融券余额(沪深)（rzrqye，页面 meta 用于单位交叉验证；其自有端点 rzrqye-data 404 未验证）
     url: https://www.legulegu.com/stockdata/rzrqye
     date: 2026-11-28
-  - title: 乐咕乐股网：数据中心 data-hub（rzrqye 合计余额 1 key，2026-11-28 preview 审计 free_json，3987 点 2010-06-30→2026-11-27）
+  - title: 乐咕乐股网：数据中心 data-hub（rzrqye 合计余额 1 key（3987 点 2010-06-30→2026-11-27）+ b3 补 rzmre_divide_vol/rzmre_divide_total_mv 2 key（pass2 精审 free_json，窗口未实测））
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
 intended_use: A 股杠杆资金规模与动能的日频度量，供 in-0003 两融背离子信号与杠杆情绪判断使用。
@@ -52,6 +56,7 @@ limitations: |
   融券字段（rqye/rqmcl）在 2024 年融券政策收紧后量级极小，历史比较须注意政策断点。
   datahub 补录（2026-11-29）：rzrqye 合计余额长历史（2010 起）经 preview 可取，但仅合计单序列，
   分交易所/融资买入/融券明细仍受产品页短窗口限制；datahub 与产品页数值未交叉核对；preview 窗口非全历史。
+  b3 补录 rzmre_divide_vol/rzmre_divide_total_mv 窗口未实测，比值口径（单位/合计范围）未声明，核实前不得跨源比较。
   站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
 updated: 2026-11-29
@@ -67,6 +72,7 @@ updated: 2026-11-29
 - 匿名窗口：2025-09-01→2026-11-26（598 行）；更早历史未验证。
 - ClickHouse 映射：`legulegu.series`，series_id=`margin-trading-data:<exchangeId>:<field>`（管道建设中，仅引用约定）。
 - datahub 现成 key（2026-11-29 b2 补录）：rzrqye（融资融券余额合计），series_id=chartKey 原值，3987 点 2010-06-30→2026-11-27（日频）——长历史合计余额补充路径（产品页匿名窗口仅约 15 个月）；分交易所/明细仍走产品页短窗口。datahub 合计与产品页两所合计未交叉核对。
+- datahub b3 补录（2026-11-29，2 key）：`rzmre_divide_vol`（融资买入/成交额）、`rzmre_divide_total_mv`（融资买入/总市值），pass2 精审 free_json，窗口未实测；融资买入强度比值，口径未声明须核实。
 
 ## 计算步骤
 

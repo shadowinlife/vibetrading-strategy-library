@@ -1,15 +1,16 @@
 ---
 id: in-0046
 type: indicator
-title: 美债收益率曲线与中美利差系列（datahub treasury yield 族，12 key，含命名陷阱与重复利差对）
+title: 美债收益率曲线与中美利差系列（datahub treasury yield 族，13 key，含命名陷阱与重复利差对）
 status: candidate
 markets: [ashare, us]
 asset_classes: [bond, macro]
 horizon: 日频尺度，宏观周期与跨境资金观察
-related: [in-0011]
+related: [in-0011, in-0066]
 formula: |
   收益率水平：us_3m_treasury_yield=美国3月期、us_2y_treasury_yield=美国2年期、us_10y_treasury_yield=美国10年期、
-  us_30y_treasury_yield=美国30年期国债收益率；us_10y_real_treasury_yield=美国10年期实际收益率（description 明示 TIPS 口径）。
+  us_30y_treasury_yield=美国30年期国债收益率；us_10y_real_treasury_yield=美国10年期实际收益率（description 明示 TIPS 口径）；
+  us_20y_treasury_yield=美国20年期国债收益率（b3 pass2 精审 free_json，窗口未实测）。
   利差（以 registry name 为准，不以 key 字面为准）：
   us_10y_2y_dif = 美10y − 美2y；us_10y_minus_1y_treasury_yield = 美10y − 美1y；
   us_3m_minus_10y_treasury_yield = 美10y − 美3m（**key 字面 3m−10y 与 name 相反，name="美国10年期国债收益率-美国3月期国债收益率"，以 name 为准**）；
@@ -20,10 +21,11 @@ formula: |
 data_source: |
   legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
   须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 12 key：
+  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 13 key：
   us_10y_treasury_yield、us_3m_treasury_yield、us_10y_real_treasury_yield、us_10y_2y_dif、cn_us_10y_dif、
   us_2y_treasury_yield、us_3m_minus_10y_treasury_yield、cn10y_minus_us_10y3m、us_30y_treasury_yield、
-  us_10y_minus_1y_treasury_yield、us10y2y_treasury_yield_dif、us10y3m_treasury_yield_dif。
+  us_10y_minus_1y_treasury_yield、us10y2y_treasury_yield_dif、us10y3m_treasury_yield_dif；
+  b3 补录 us_20y_treasury_yield（美国20年期国债收益率，pass2 精审 free_json，窗口未实测，无 window_facts 记录）。
   频率与窗口以 window_facts.json（2026-11-28 preview 审计实测）为准，按 key 分组：
   - 日频尺度（250.2 点/年≈交易日）：us_10y_treasury_yield、us_3m_treasury_yield、us_10y_real_treasury_yield、
     us_10y_2y_dif、cn_us_10y_dif、us_2y_treasury_yield、us_3m_minus_10y_treasury_yield、cn10y_minus_us_10y3m、
@@ -38,8 +40,8 @@ data_source: |
   与产品页端点族的 <endpoint_slug>:<param>:<field> 约定不同（ch-legulegu-sync 管道并行建设中，仅引用约定）。
 computation: |
   1. 按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)；
-  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 12 key 一批即可），限速 ≤1 请求/3 秒；
-  3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族 12 key 已审计 free_json）；
+  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 13 key 一批即可），限速 ≤1 请求/3 秒；
+  3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族 13 key 已审计 free_json）；
   4. 按 key 落库，附 chartKey、窗口起点/末端与频率标签（日频尺度）；利差方向一律以 registry name 为准
     （us_3m_minus_10y_treasury_yield 实为 10y−3m），落库时附 name 原值防误读；
   5. 重复利差对（10y−2y 两 key、10y−3m 两 key）分别存储，不混用不拼接；跨组比较先对齐区间并注明窗口差异；
@@ -47,7 +49,7 @@ computation: |
   7. 利差倒挂/分位自算（窗口注明）；输出附数据日期与末端滞后说明。
 unit: "收益率为 %（年化收益率惯例，推断）；利差为百分点（pct，推断）；站点未随接口声明单位"
 sources:
-  - title: 乐咕乐股网：数据中心 data-hub（treasury yield 族 12 key，2026-11-28 逐 key preview 权限审计 free_json）
+  - title: 乐咕乐股网：数据中心 data-hub（treasury yield 族 13 key（b2 12 key 实测窗口 + b3 pass2 新 us_20y_treasury_yield 窗口未实测））
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
   - title: 美国财政部（美债收益率曲线；转引，站点未声明转引路径）
@@ -64,6 +66,7 @@ limitations: |
   不是简单中美 10y 利差。重复利差对（10y−2y、10y−3m 各两 key）窗口不同、口径/来源差异未声明，不得混用。
   中国利率缺失日向前匹配 ≤10 自然日（description），中美对齐存在匹配 lag；中国国债收益率转引路径未声明（推断）。
   期限利差倒挂的衰退含义为通用解读（description 亦持此说），不是本库验证结论。
+  b3 补录（2026-11-29）：us_20y_treasury_yield 窗口未实测，不得类比 5159/5480 点两组；20年期为超长端，流动性与 10y/30y 不同（通用知识推断）。
   站点免责声明：数据来自第三方自动采集，不保证准确。
 created: 2026-11-29
 updated: 2026-11-29
@@ -73,7 +76,7 @@ updated: 2026-11-29
 
 ## 口径说明
 
-- 显式 key 清单（机械匹配 registry free_json，共 **12 key**）：`us_10y_treasury_yield`、`us_3m_treasury_yield`、`us_10y_real_treasury_yield`、`us_10y_2y_dif`、`cn_us_10y_dif`、`us_2y_treasury_yield`、`us_3m_minus_10y_treasury_yield`、`cn10y_minus_us_10y3m`、`us_30y_treasury_yield`、`us_10y_minus_1y_treasury_yield`、`us10y2y_treasury_yield_dif`、`us10y3m_treasury_yield_dif`。
+- 显式 key 清单（机械匹配 registry free_json，共 **13 key**）：`us_10y_treasury_yield`、`us_3m_treasury_yield`、`us_10y_real_treasury_yield`、`us_10y_2y_dif`、`cn_us_10y_dif`、`us_2y_treasury_yield`、`us_3m_minus_10y_treasury_yield`、`cn10y_minus_us_10y3m`、`us_30y_treasury_yield`、`us_10y_minus_1y_treasury_yield`、`us10y2y_treasury_yield_dif`、`us10y3m_treasury_yield_dif`、`us_20y_treasury_yield`（b3 补录，窗口未实测）。
 - 窗口分组（window_facts.json 实测，频率按点数/年推断）：
 
 | 窗口组 | key | points | first→last | 点/年 | 频率推断 |

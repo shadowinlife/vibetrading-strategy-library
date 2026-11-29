@@ -1,24 +1,27 @@
 ---
 id: in-0043
 type: indicator
-title: A 股指数收盘系列（datahub 显式 13 key，宽基/风格指数 + 等权平均股价）
+title: A股/恒生指数收盘系列（datahub 显式 14 key，宽基/风格指数 + 等权平均股价 + 恒指月线）
 status: candidate
-markets: [ashare]
+markets: [ashare, hk]
 asset_classes: [equity, index]
 horizon: 日频，估值/动量计算的基底序列
-related: [in-0005, in-0007]
+related: [in-0005, in-0007, in-0013, in-0056, in-0069]
 formula: |
   指数收盘价序列（指数点）：hs300 沪深300 / index_sszz 上证指数 / index_sz50 上证50 / index_szcz 深证成指 /
   chuang_ye_close 创业板指 / index_kc50 科创50 / index_zz500 中证500 / index_zz1000 中证1000 /
   index_gz2000 国证2000 / index_gzcz 国证成长 / index_szhl 上证红利 / index_gqhl 国企红利。
   avg_close = 等权平均股价收盘价（registry description 原值）。
+  index_hsi = 恒生指数收盘价(月线)（name 明示月线；b3 pass2 精审 free_json，窗口未实测；港股，markets 含 hk）。
   收盘价为交易所行情衍生（站点采集），指数编制与收盘口径站点未声明。
 data_source: |
   legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
   须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族为显式 key 列表（无 glob），共 13 key：
+  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族为显式 key 列表（无 glob），共 14 key：
   hs300、index_sszz、avg_close、index_gz2000、index_zz500、chuang_ye_close、index_zz1000、index_szcz、
-  index_kc50、index_sz50、index_gzcz、index_szhl、index_gqhl。
+  index_kc50、index_sz50、index_gzcz、index_szhl、index_gqhl；
+  b3 补录 index_hsi（恒生指数收盘价(月线)，pass2 精审 free_json，窗口未实测，无 window_facts 记录；
+  name 明示月线，与 A 股日频组频率不同，不得当日频序列使用）。
   频率与窗口以 2026-11-28 preview 审计实测为准，按 key 分组：
   - 日频 A（10 key）：hs300、index_sszz、avg_close、index_gz2000、index_zz500、chuang_ye_close、
     index_zz1000、index_szcz、index_kc50、index_sz50 各 1572 点 2020-06-30→2026-11-27
@@ -33,7 +36,7 @@ data_source: |
 computation: |
   1. 按 ACCESS.md 配方取会话 cookie 与 _csrf（csrf 取 /stockdata/a-ttm-lyr 页 meta），
      token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)；
-  2. POST preview，带 X-CSRF-TOKEN 头，requestedDataKeys 按 ≤20 key/批 分批（本族 13 key 单批），限速 ≤1 请求/3 秒；
+  2. POST preview，带 X-CSRF-TOKEN 头，requestedDataKeys 按 ≤20 key/批 分批（本族 14 key 单批），限速 ≤1 请求/3 秒；
   3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族已审计 free_json）；
   4. 按 key 落库，附 chartKey、窗口起点/末端与日频标签；两组窗口起点不同（2020/2017），跨指数比较先对齐区间；
   5. 收盘价序列作为估值/动量计算基底：与 in-0005/in-0007 估值条目组合时按交易日期对齐，
@@ -41,7 +44,7 @@ computation: |
   6. 输出附数据日期与末端说明（2026-11-27）。
 unit: "指数点（指数收盘系列）；元/股（avg_close 等权平均股价，按 name 推断，站点未声明单位）"
 sources:
-  - title: 乐咕乐股网：数据中心 data-hub（指数收盘族 13 key，2026-11-28 逐 key preview 权限审计 free_json）
+  - title: 乐咕乐股网：数据中心 data-hub（指数收盘族 14 key（b2 13 key 实测窗口 + b3 pass2 新 index_hsi 恒指月线窗口未实测））
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
 intended_use: A 股宽基/风格指数与等权平均股价的日频收盘基底序列，供估值分位、动量与风格比较计算（与 in-0005 指数 PE、in-0007 全A等权/中位 PE 组合）。
@@ -52,6 +55,8 @@ limitations: |
   指数编制与收盘口径站点未声明；红利指数收盘为价格指数不含分红再投资（通用知识标注推断，站点未声明），
   与全收益口径比较会低估红利风格回报。avg_close 为等权平均股价（description 原值），
   不是指数点位，受低价股与除权影响（通用知识标注推断），单位站点未声明。
+  b3 补录（2026-11-29）：index_hsi（恒生指数月线收盘）窗口未实测，月频（name 明示），与 A 股日频组频率不同；
+  港股指数编制/复权口径未声明，与 in-0013 恒指概览路径不同，数值须交叉核对。
   站点免责声明：数据来自第三方自动采集，不保证准确。
 created: 2026-11-29
 updated: 2026-11-29
@@ -61,7 +66,7 @@ updated: 2026-11-29
 
 ## 口径说明
 
-- 显式 key 列表（无 glob，机械对照 registry free_json），共 **13 key**。
+- 显式 key 列表（无 glob，机械对照 registry free_json），共 **14 key**（b3 补录 index_hsi 恒生指数月线，窗口未实测）。
 - 指数名对照（registry name/description 原值）：
 
 | key | 名称 | description 代码/口径 |
@@ -79,6 +84,7 @@ updated: 2026-11-29
 | index_szhl | 上证红利 | 上证红利(000015.sh)收盘价 |
 | index_gqhl | 国企红利 | 国企红利(000824.sh)收盘价 |
 | avg_close | 平均股价 | 等权平均股价收盘价 |
+| index_hsi | 恒生指数 | 恒生指数收盘价(月线)（b3 补录，窗口未实测） |
 
 - 窗口分组（2026-11-28 preview 审计实测，频率按点数/年推断）：
 

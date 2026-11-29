@@ -1,7 +1,7 @@
 ---
 id: in-0053
 type: indicator
-title: 房地产与固定资产投资累计增长系列（datahub 房地产/固定资产投资族，8 key）
+title: 房地产与固定资产投资累计增长系列（datahub 房地产/固定资产投资族，9 key）
 status: candidate
 markets: [ashare]
 asset_classes: [macro, equity]
@@ -12,15 +12,17 @@ formula: |
   fang_di_chan_new_start_area_growth=房地产新开工面积累计增长率(%)；
   shang_pin_zhu_zhai_new_start_area_growth=商品住宅新开工面积累计增长率(%)；
   shang_pin_zhu_zhai_sell_area_growth=商品住宅销售面积累计增长率(%)。
-  固定资产投资（4 key，累计同比口径）：ng_fixed_investment=民间固定资产投资累计增长(%)；
+  固定资产投资（5 key，累计同比口径）：ng_fixed_investment=民间固定资产投资累计增长(%)；
   sec_fixed_investment=第二产业固定资产投资额累计增长(%)；first_fixed_investment=第一产业固定资产投资额累计增长(%)；
-  third_fixed_investment=第三产业固定资产投资额累计增长(%)。
+  third_fixed_investment=第三产业固定资产投资额累计增长(%)；fixed_investment=固定资产投资额累计增长(%)（总体口径，b3 pass2 精审 free_json，窗口未实测）。
 data_source: |
   legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
   须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 8 key，
+  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 9 key，
   glob 机械匹配：*_fixed_investment（4）+ 显式 shang_pin_fang_sell_area_growth、fang_di_chan_new_start_area_growth、
-  shang_pin_zhu_zhai_new_start_area_growth、shang_pin_zhu_zhai_sell_area_growth（4）。
+  shang_pin_zhu_zhai_new_start_area_growth、shang_pin_zhu_zhai_sell_area_growth（4）；
+  b3 补录显式 fixed_investment（固定资产投资额累计增长%，总体口径，pass2 精审 free_json，窗口未实测，无 window_facts 记录；
+  注意 fixed_investment 不匹配 *_fixed_investment glob，须显式列出）。
   频率与窗口以 2026-11-28 preview 审计实测（sheet/window_facts.json）为准，按 key 分组：
   - 房地产（日频尺度，246.9 点/年≈交易日尺度）：shang_pin_fang_sell_area_growth、fang_di_chan_new_start_area_growth、
     shang_pin_zhu_zhai_new_start_area_growth、shang_pin_zhu_zhai_sell_area_growth
@@ -34,7 +36,7 @@ data_source: |
   与产品页端点族的 <endpoint_slug>:<param>:<field> 约定不同（ch-legulegu-sync 管道建设中，仅引用约定）。
 computation: |
   1. 按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)；
-  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 8 key 一批即可），限速 ≤1 请求/3 秒；
+  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 9 key 一批即可），限速 ≤1 请求/3 秒；
   3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族已审计 free_json）；
   4. 房地产（日频尺度）与固投（月频）分别落库，附 chartKey、窗口起点/末端与频率标签；
   5. 房地产组先采样核实是否月度累计值前向填充，再决定日度分析可用性；固投组标记停更（last=2025-07-31），不外推；
@@ -42,7 +44,7 @@ computation: |
   7. 输出附数据日期、末端滞后与停更说明。
 unit: "%（累计增长率/累计同比）"
 sources:
-  - title: 乐咕乐股网：数据中心 data-hub（房地产/固定资产投资族 8 key，2026-11-28 逐 key preview 权限审计 free_json）
+  - title: 乐咕乐股网：数据中心 data-hub（房地产/固定资产投资族 9 key（b2 8 key 实测窗口 + b3 pass2 新 fixed_investment 总体固投窗口未实测））
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
   - title: 国家统计局（房地产/固定资产投资原始来源；转引，站点未声明转引路径）
@@ -55,6 +57,8 @@ limitations: |
   固定资产投资 4 key **停更/滞后 2025-07-31**（落后审计日约 16 个月），停更后不得外推，民间投资动能观察只能到 2025-07。
   累计同比口径（年初至今）按统计局惯例推断，站点未声明；累计同比不是单月同比，混用会误判拐点。
   商品房与商品住宅池不同（住宅⊂商品房）；房地产新开工 description 写"新开工施工面积"，与 name"新开工面积"措辞差异未解释。
+  b3 补录（2026-11-29）：fixed_investment（总体固投）窗口未实测，停更/续更以实测为准，不得类比 4 key 停更 2025-07 事实；
+  总体与分产业/民间口径有包含关系，加总须防重复计算。
   站点免责声明：数据来自第三方自动采集，不保证准确。
 created: 2026-11-29
 updated: 2026-11-29
@@ -64,7 +68,7 @@ updated: 2026-11-29
 
 ## 口径说明
 
-- 覆盖（glob 机械匹配 registry free_json key）：`*_fixed_investment`（4）+ `shang_pin_fang_sell_area_growth`、`fang_di_chan_new_start_area_growth`、`shang_pin_zhu_zhai_new_start_area_growth`、`shang_pin_zhu_zhai_sell_area_growth`（4 显式），共 **8 key**。
+- 覆盖（glob 机械匹配 registry free_json key）：`*_fixed_investment`（4）+ `shang_pin_fang_sell_area_growth`、`fang_di_chan_new_start_area_growth`、`shang_pin_zhu_zhai_new_start_area_growth`、`shang_pin_zhu_zhai_sell_area_growth`（4 显式）+ b3 补录 `fixed_investment`（总体固投累计增长，窗口未实测；不匹配 *_fixed_investment glob，显式列出），共 **9 key**。
 - 定义按 registry name/description 原值：房地产 4 key 为销售面积/新开工面积累计增长率（商品房 vs 商品住宅两个池）；固投 4 key 为民间/第一/第二/第三产业固定资产投资额累计增长，明示"数据来自国家统计局"。全部为**累计同比口径**（年初至今累计值对上年同期，按统计局惯例推断，站点未声明）。
 - 窗口分组（2026-11-28 preview 审计实测，频率按点数/年推断）：
 

@@ -6,7 +6,7 @@ status: candidate
 markets: [hk]
 asset_classes: [equity, index]
 horizon: 月频序列，长期估值与股息收入解读
-related: [in-0013, kn-0003]
+related: [in-0013, kn-0003, in-0075]
 formula: |
   pe = 指数市盈率（整体法口径未声明）
   dvRatio = 指数股息率（%）

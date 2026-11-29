@@ -1,7 +1,7 @@
 ---
 id: in-0034
 type: indicator
-title: 美国货币与金融条件系列（datahub 联邦基金利率/M1/M2/货币基础/NFCI/投资级OAS/30年抵押贷款利率，9 key）
+title: 美国货币与金融条件系列（datahub 联邦基金利率上下限/M1/M2同比/货币基础/NFCI/圣路易斯联储压力指数/投资级OAS/30年抵押贷款利率，12 key）
 status: candidate
 markets: [us]
 asset_classes: [macro, rates, credit]
@@ -20,13 +20,18 @@ formula: |
   投资级公司债与国债利差）；
   fixed_rate_mortgage_average_yoy = 美国30年期固定利率抵押贷款平均值（同比）（name 带"同比"，description 写水平值
   30-year fixed rate mortgage average，水平/同比口径按 name 推断为同比，待核）。
+  b3 补录（2026-11-29，3 key，窗口未实测）：fed_interest_rate_low = 联邦基金基准利率下限（name 原值；FOMC 目标区间下限，通用知识推断，
+  与 federal_funds_effective_rate 有效利率不同口径）；financial_stress_index = 圣路易斯联储金融压力指数（name 明示，STLFSI 推断，
+  与芝加哥联储 NFCI 不同机构不同口径）；us_m2_yoy = 美国 m2 同比(%)（name 原值；与 us_m2 水平值自算同比可交叉核对）。
 data_source: |
   legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
   须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 9 key，
+  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 12 key，
   glob：us_m1*（us_m1、us_m1_yoy、us_m1_yoy_minus_m2_yoy）、us_m2；
   显式：federal_funds_effective_rate、monetary_base_total_yoy、chicago_fed_national_financial_conditions_index、
-  us_corporate_index_option_adjusted_spread、fixed_rate_mortgage_average_yoy。
+  us_corporate_index_option_adjusted_spread、fixed_rate_mortgage_average_yoy；
+  b3 补录显式 3 key（pass2 精审 free_json，窗口未实测，无 window_facts 记录）：fed_interest_rate_low、
+  financial_stress_index、us_m2_yoy。
   频率与窗口以 2026-11-28 preview 审计实测（window_facts.json，与数据表一致）为准，按 key 分组：
   - 1193 点组：federal_funds_effective_rate，1954-07-31→2026-11-30，16.5 点/年 → 混合/不规则密度，不得断言单一频率；
     推断早年稀疏+后段密集或站点统一采样/回填，待核。末端 2026-11-30 晚于审计日 2026-11-28，为未来月末，推断前向填充占位。
@@ -45,7 +50,7 @@ data_source: |
   与产品页端点族的 <endpoint_slug>:<param>:<field> 约定不同（ch-legulegu-sync 管道建设中，仅引用约定）。
 computation: |
   1. 按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)；
-  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 9 key 一批），限速 ≤1 请求/3 秒；
+  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 12 key 一批），限速 ≤1 请求/3 秒；
   3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族已审计 free_json）；
   4. 各序列按 chartKey 落库，附窗口起点/末端与频率标签（混合密度/停更/未来月末占位）；
   5. 混合密度窗口先采样核实实际频率（NFCI 周频/OAS 日频为推断）再用于对应粒度分析；
@@ -53,7 +58,7 @@ computation: |
   7. 输出附数据日期与末端滞后/停更说明。
 unit: "混合：%（联邦基金利率、货币基础/M1 同比、剪刀差、抵押贷款利率同比）；十亿美元（us_m1、us_m2）；指数点（NFCI，量纲站点未声明）；利差（OAS，基点或百分点站点未声明）"
 sources:
-  - title: 乐咕乐股网：数据中心 data-hub（美国货币与金融条件 9 key，2026-11-28 逐 key preview 权限审计 free_json）
+  - title: 乐咕乐股网：数据中心 data-hub（美国货币与金融条件 12 key（b2 9 key 实测窗口 + b3 pass2 新 3 key 窗口未实测））
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
   - title: 美联储 Federal Reserve（联邦基金实际利率、M1/M2、货币基础原始发布机构；转引，站点未声明转引路径）
@@ -61,6 +66,9 @@ sources:
     date: 2026-11-29
   - title: 芝加哥联储 NFCI（名称明示 chicago fed；转引，站点未声明转引路径）
     url: https://www.chicagofed.org/
+    date: 2026-11-29
+  - title: 圣路易斯联储金融压力指数 STLFSI（b3 补录 financial_stress_index，名称明示圣路易斯联储；转引，站点未声明转引路径）
+    url: https://www.stlouisfed.org/
     date: 2026-11-29
   - title: ICE Data Services（ICE BofA 美国投资级公司债 OAS 原始发布机构，名称明示 ice bofa；转引，站点未声明转引路径）
     url: https://www.ice.com/
@@ -76,6 +84,8 @@ limitations: |
   抵押贷款利率 2026-11-27 距审计日 1 天。混合密度窗口频率未采样核实，不得断言单一频率。
   1952/1954/1959/1972 早期段疑站点回填/占位，引用须核实。M1/M2 是否季调等口径细节站点未声明；
   剪刀差计算式按 name 推断；联邦基金"实际利率"为 effective 译法（推断），非通胀调整实际利率。
+  b3 补录（2026-11-29）：fed_interest_rate_low/financial_stress_index/us_m2_yoy 窗口未实测，停更/滞后以实测为准；
+  联邦基金下限（目标区间）与有效利率（EFFR）不同口径；STLFSI（圣路易斯联储）与 NFCI（芝加哥联储）不同机构，不得混用。
   站点免责声明：数据来自第三方自动采集，不保证准确。
 created: 2026-11-29
 updated: 2026-11-29
@@ -85,7 +95,7 @@ updated: 2026-11-29
 
 ## 口径说明
 
-- 覆盖（glob 机械匹配 registry free_json key）：`us_m1*`（us_m1、us_m1_yoy、us_m1_yoy_minus_m2_yoy）+ `us_m2` + 显式 5 key（federal_funds_effective_rate、monetary_base_total_yoy、chicago_fed_national_financial_conditions_index、us_corporate_index_option_adjusted_spread、fixed_rate_mortgage_average_yoy），共 **9 key**。
+- 覆盖（glob 机械匹配 registry free_json key）：`us_m1*`（us_m1、us_m1_yoy、us_m1_yoy_minus_m2_yoy）+ `us_m2` + 显式 5 key（federal_funds_effective_rate、monetary_base_total_yoy、chicago_fed_national_financial_conditions_index、us_corporate_index_option_adjusted_spread、fixed_rate_mortgage_average_yoy）+ b3 补录显式 3 key（`fed_interest_rate_low`、`financial_stress_index`、`us_m2_yoy`，pass2 精审 free_json，窗口未实测），共 **12 key**。
 - 窗口分组（2026-11-28 preview 审计实测，频率按点数/年推断）：
 
 | 窗口组 | key | points | first→last | 点/年 | 频率推断 |
@@ -96,6 +106,7 @@ updated: 2026-11-29
 | 1592 点 | us_m1、us_m1_yoy_minus_m2_yoy | 1592 | 1959-01-31→2025-10-31 | 23.9 | 同上混合密度；停更/滞后 2025-10；比 1591 组多 1 点、末端晚 30 天 |
 | 8199 点 | fixed_rate_mortgage_average_yoy | 8199 | 1972-03-31→2026-11-27 | 150.0 | 混合/不规则密度，待核；末端距审计日 1 天 |
 
+- b3 补录 3 key 窗口未实测（无 window_facts 记录），不得类比上表五组窗口；联邦基金下限为目标区间下限（推断），与 EFFR 不同；STLFSI 与 NFCI 不同机构。
 - 命名陷阱：federal_funds_effective_rate name"实际利率"按 description 推断为 effective rate（有效利率），非通胀调整实际利率；us_m1_yoy_minus_m2_yoy name"美国 m1-m2"按 name/key 推断为 M1同比−M2同比 剪刀差（站点未声明计算式）；monetary_base_total_yoy description 为残句，语义按 name 推断；fixed_rate_mortgage_average_yoy name 带"同比"而 description 写水平值，口径按 name 推断待核。
 - 异常起点：1952/1954/1959/1972 起点极早，早于部分相应统计实际存在年代（NFCI 1970 年代起、ICE BofA OAS 1996 年末起，通用知识，推断），推断站点回填/占位，引用早期段须核实。
 - ClickHouse 映射：`legulegu.series`，series_id=chartKey 原值（`us_m1_yoy`、`federal_funds_effective_rate`…；datahub 约定，与产品页 `<endpoint_slug>:<param>:<field>` 不同，管道建设中仅引用约定）。

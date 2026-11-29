@@ -6,7 +6,7 @@ status: candidate
 markets: [us]
 asset_classes: [equity, index]
 horizon: 日频
-related: [in-0017]
+related: [in-0017, in-0067]
 formula: |
   score = CNN Fear & Greed Index（0–100，综合 7 个市场情绪分项的加权指数；原始算法见 CNN 官方说明）
   close = 标普500指数收盘价（对照序列，样本 2021-01-04=3700.65 与标普量级一致）
@@ -38,7 +38,7 @@ limitations: |
   转引窗口自 2021-01-04 起（约 5 年），长期分位不可算；末端 2026-11-25，相对 A 股系列（2026-11-27）滞后 2 天，
   用作当前读数须核对。情绪指数是反向参考而非择时信号，极端读数可长期钝化（强趋势市）。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # CNN恐惧贪婪指数（转引）

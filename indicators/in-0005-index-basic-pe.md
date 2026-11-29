@@ -6,7 +6,7 @@ status: candidate
 markets: [ashare]
 asset_classes: [equity, index]
 horizon: 月频序列，中长期估值解读
-related: [in-0001, in-0006, kn-0003]
+related: [in-0001, in-0006, kn-0003, in-0055]
 formula: |
   lyrPe = 指数成分股静态市盈率（整体法，年报净利润口径）
   ttmPe = 指数成分股滚动市盈率（整体法，TTM 净利润口径）
@@ -14,6 +14,7 @@ formula: |
   middleLyrPe / middleTtmPe = 中位数静态/TTM 市盈率
   lyrPeQuantile 等 *Quantile 字段 = 对应 PE 的历史分位（0–1）
   （字段语义按 legulegu 图表惯例与字段名推断，站点未随接口提供计算说明，整体法/等权的具体剔除规则未验证）
+  datahub 中位数 PE（b3 补录 3 key）：hs300_pe/zz500_pe/hs1000_pe = 沪深300/中证500/中证1000 滚动市盈率中位数（name 明示）。
 data_source: |
   legulegu 端点 /api/stockdata/index-basic-pe?indexCode=<指数代码>&token=（React 页族，token=MD5(当天日期)）。
   频率：月频（样本日期为月末采样，当月点为最新交易日；实测 indexCode=000009.SH 193 点，2010-11-30→2026-11-27）。
@@ -23,6 +24,11 @@ data_source: |
   覆盖页面：gz2000-ttm-lyr（国证2000市盈率）、sz000015-ttm-lyr（上证红利市盈率）等指数 PE 页。
   ClickHouse 映射：legulegu.series，series_id 约定 <endpoint_slug>:<param>:<field>，
   如 index-basic-pe:000009.SH:ttmPe、index-basic-pe:000009.SH:middleTtmPe（ch-legulegu-sync 管道并行建设中，此处仅引用约定，不引用既有表数据）。
+  datahub 现成 key（2026-11-29 b3 补录，3 key）：hs300_pe（沪深300滚动市盈率中位数）、zz500_pe（中证500滚动市盈率中位数）、
+  hs1000_pe（中证1000滚动市盈率中位数），POST /api/get-aggregation-data/preview?token=（X-CSRF-TOKEN 头），
+  series_id=chartKey 原值。pass2 逐 key 精审 free_json；窗口未实测（无 window_facts 记录），以 preview 实测为准。
+  **中位数口径**（name 明示），与本端点族整体法/等权/中位数三口径并列不同：datahub 仅提供中位数单口径；
+  hs1000_pe key 名 hs1000 但 name 为中证1000（站点命名，以 name 为准）。与产品页 middleTtmPe 未交叉核对。
 computation: |
   1. 选定指数代码 indexCode（参数表见口径说明）；
   2. GET /api/stockdata/index-basic-pe?indexCode=<code>&token=<MD5(当天 YYYY-MM-DD)>，得月末日期序列；
@@ -37,6 +43,9 @@ sources:
   - title: 乐咕乐股网：上证红利市盈率走势图（index-basic-pe 端点族）
     url: https://www.legulegu.com/stockdata/sz000015-ttm-lyr
     date: 2026-11-28
+  - title: 乐咕乐股网：数据中心 data-hub（hs300_pe/zz500_pe/hs1000_pe 指数PE中位数 3 key，2026-11-29 pass2 精审 free_json，窗口未实测）
+    url: https://www.legulegu.com/stockdata/data-hub
+    date: 2026-11-29
 intended_use: A 股宽基/风格指数的月频估值贵贱与历史位置度量，供估值分位均值回归（kn-0003）与指数比较使用。
 limitations: |
   candidate 未验证。参数覆盖不全：仅 indexCode=000009.SH 实测返回数据（193 点）；
@@ -44,9 +53,10 @@ limitations: |
   000852.SH/000903.SH/000905.SH/000906.SH/399303.SZ/399324.SZ/399330.SZ/399673.SZ 未测。
   页面自身指数参数（如国证2000、上证红利对应代码）未被本次探测覆盖，样本数值属于 000009.SH，不得当作页面标题所指数的数值引用。
   分位字段仅近期行出现，历史窗口定义未声明；整体法/等权的亏损股剔除规则未声明；月频对短期择时滞后。
+  datahub 补录（2026-11-29 b3）：hs300_pe/zz500_pe/hs1000_pe 窗口未实测（无 window_facts 记录），中位数单口径，与产品页三口径不可互换；hs1000_pe 实为中证1000（name 为准）。
   站点免责声明：数据来自第三方自动采集，不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 指数市盈率系列（index-basic-pe）
@@ -67,6 +77,7 @@ updated: 2026-11-28
 - 频率以接口日期序列为准：月频（月末采样，当月点为最新交易日），不是页面文案宣称的日频。
 - 样本示例（indexCode=000009.SH）：2010-11-30 lyrPe=70.81、ttmPe=53.68、middleLyrPe=56.26；2026-11-27 lyrPe=37.16、ttmPe=33.65、middleTtmPe=22.38、ttmPeQuantile=0.43041。
 - ClickHouse 映射：`legulegu.series`，series_id=`index-basic-pe:<indexCode>:<field>`（管道建设中，仅引用约定）。
+- datahub 现成 key（2026-11-29 b3 补录，3 key）：`hs300_pe`、`zz500_pe`、`hs1000_pe`（沪深300/中证500/中证1000 滚动市盈率**中位数**，name 明示），series_id=chartKey 原值，pass2 精审 free_json，窗口未实测。中位数单口径与产品页三口径并列不同；hs1000_pe 实为中证1000（站点命名，name 为准）；与产品页 middleTtmPe 未交叉核对。
 
 ## 计算步骤
 

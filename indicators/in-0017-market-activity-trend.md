@@ -6,7 +6,7 @@ status: candidate
 markets: [ashare]
 asset_classes: [equity]
 horizon: 日内（当日 50 个时点，无历史序列）
-related: [in-0003, in-0018]
+related: [in-0003, in-0018, in-0074]
 formula: |
   市场宽度 = totalUp / total（上涨家数占比）
   涨停强度 = limitUp / total；赚钱效应分布 = up0To3/up3To5/up5To7/up7To10/up10To20 各档家数
@@ -44,7 +44,7 @@ limitations: |
   疑似未开盘/停牌相关计数），均未声明；涨跌停口径含 ST/北交所与否未声明（total=5224 的池范围未声明）。
   站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 赚钱效应日内趋势（market-activity-trend-data）
