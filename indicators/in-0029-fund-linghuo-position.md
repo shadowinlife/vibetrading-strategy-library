@@ -6,7 +6,7 @@ status: candidate
 markets: [ashare]
 asset_classes: [equity, fund]
 horizon: 周频估计（部分 key 返回日频尺度点），中期机构仓位观察
-related: [in-0027]
+related: [in-0027, in-0059, in-0060]
 formula: |
   fund_linghuo = 灵活配置型基金整体仓位(%)；fund_ling_huo_NN = 指定行业灵活配置型基金仓位(%)（NN=01..29）。
   仓位通用定义 = 基金持有股票市值 / 基金资产净值 × 100%（站点估算方法未随接口声明，按通用定义推断）。

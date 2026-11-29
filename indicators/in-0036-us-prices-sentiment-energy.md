@@ -1,7 +1,7 @@
 ---
 id: in-0036
 type: indicator
-title: 美国物价、信心与能源系列（datahub CPI/PPI/密歇根信心/WTI/原油ETF波动率，9 key）
+title: 美国物价、信心与能源系列（datahub CPI/PPI/通胀率/密歇根信心/WTI/原油ETF波动率，11 key + 1 pending_audit）
 status: candidate
 markets: [us]
 asset_classes: [macro, inflation, energy]
@@ -19,13 +19,21 @@ formula: |
   us_cpi_service = 美国cpi（指数水平，CPI-U 全项目，description 明示取自 FRED）；
   wti_service = wti原油价格（期货/现货口径站点未声明，原始源 NYMEX/CME 推断）；
   cboe_grude_oil_etf_volatility_index = cboe 原油 波动率指数（key 拼写 grude 为站点原值，照抄；解读为原油 ETF 波动率指数，名称明示 cboe）。
+  b3 补录（2026-11-29，2 key，窗口未实测）：us_ppi = 美国ppi同比(%)（name 原值；与 us_ppi_final_demand_* 两 key 同名不同口径，不得混用）；
+  us_inflation_service = 美国年通货膨胀率(%)（name 原值；CPI 同比口径推断，站点未声明计算式）。
+  **pending_audit（不计入 free）**：us_cpi_energy_yoy = 美国能源cpi同比(%)，pass2 精审响应形状不符/未核验，
+  registry access_status=pending_audit；与 us_cpi_energy_service（能源CPI水平，free）不同 key 不同口径。
 data_source: |
   legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
   须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 9 key，
-  glob：us_cpi_*（3 key）、us_ppi_*（2 key）；
+  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 11 free key + 1 pending_audit key，
+  glob：us_cpi_*（机械匹配 4 key：us_cpi_yoy_service、us_cpi_energy_service、us_cpi_service 3 key free_json
+  + us_cpi_energy_yoy pending_audit，见下）、us_ppi_*（3 key：b2 2 key + b3 pass2 新 us_ppi_minus_cpi 美国ppi同比−cpi同比差值，窗口未实测）；
   显式：university_of_michigan_consumer_sentiment、ppi_portfolio_management_and_investment_advice、
-  wti_service、cboe_grude_oil_etf_volatility_index。
+  wti_service、cboe_grude_oil_etf_volatility_index；
+  b3 补录显式 2 key（pass2 精审 free_json，窗口未实测，无 window_facts 记录）：us_ppi、us_inflation_service。
+  **pending_audit（不请求、不计入 free）**：us_cpi_energy_yoy（美国能源cpi同比(%)），pass2 精审响应形状不符/未核验，
+  registry access_status=pending_audit；us_cpi_* glob 机械匹配含此 key 但权限事实未定，复审通过前不得当 free key 使用。
   频率与窗口以 2026-11-28 preview 审计实测（window_facts.json，与数据表一致）为准，按 key 分组：
   - 9930 点组：university_of_michigan_consumer_sentiment，1952-11-01→2026-04-24，135.1 点/年
     → 混合/不规则密度，不得断言单一频率；密歇根信心为月度调查（description 明示），135.1 点/年远高于月频，
@@ -45,7 +53,7 @@ data_source: |
   与产品页端点族的 <endpoint_slug>:<param>:<field> 约定不同（ch-legulegu-sync 管道建设中，仅引用约定）。
 computation: |
   1. 按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)；
-  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 9 key 一批），限速 ≤1 请求/3 秒；
+  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 11 free key 一批；pending_audit 的 us_cpi_energy_yoy 不请求），限速 ≤1 请求/3 秒；
   3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族已审计 free_json）；
   4. 各序列按 chartKey 落库，附窗口起点/末端与频率标签（日频尺度前向填充待核/混合密度/停更）；
   5. 日频尺度点先采样核实是否月度前向填充再用于日度分析；混合密度窗口先采样定频；
@@ -53,7 +61,7 @@ computation: |
   7. 输出附数据日期与末端滞后/停更说明。
 unit: "混合：%（us_cpi_yoy_service）；指数点（CPI/能源CPI/PPI/密歇根信心/波动率指数，基期站点未声明，除 PPIFIS 2009-11=100）；WTI 价格单位站点未声明（惯例美元/桶，推断）"
 sources:
-  - title: 乐咕乐股网：数据中心 data-hub（美国物价信心能源 9 key，2026-11-28 逐 key preview 权限审计 free_json）
+  - title: 乐咕乐股网：数据中心 data-hub（美国物价信心能源 11 free key（b2 9 + b3 pass2 新 2 窗口未实测）+ us_cpi_energy_yoy pending_audit）
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
   - title: 美国劳工统计局 BLS（CPI/PPI 原始发布机构；转引，站点未声明转引路径，部分 description 明示取自 FRED）
@@ -76,6 +84,9 @@ limitations: |
   同名 PPI 两 key（aggregation 1592 点 vs yoy 8199 点）口径差异站点未声明，不得混用。
   日频尺度点是否月度前向填充未采样核实；混合密度窗口频率未定。1952/1959/1972 早期段疑站点回填/占位，引用须核实。
   WTI 期货/现货口径站点未声明；CPI/PPI 基期与季调细节站点未声明（除 PPIFIS 2009-11=100）。
+  b3 补录（2026-11-29）：us_ppi/us_inflation_service/us_ppi_minus_cpi 窗口未实测，停更/滞后以实测为准；
+  us_ppi 与同名 PPI 两 key（aggregation/yoy）口径差异未声明，不得混用；us_inflation_service 计算式未声明（CPI 同比推断）。
+  **us_cpi_energy_yoy 为 pending_audit**（响应形状不符/未核验），不是 free 也不是 vip 结论，复审前不得引用。
   站点免责声明：数据来自第三方自动采集，不保证准确。
 created: 2026-11-29
 updated: 2026-11-29
@@ -85,7 +96,7 @@ updated: 2026-11-29
 
 ## 口径说明
 
-- 覆盖（glob 机械匹配 registry free_json key）：`us_cpi_*`（3 key）+ `us_ppi_*`（2 key）+ 显式 4 key（university_of_michigan_consumer_sentiment、ppi_portfolio_management_and_investment_advice、wti_service、cboe_grude_oil_etf_volatility_index），共 **9 key**。
+- 覆盖（glob 机械匹配 registry free_json key）：`us_cpi_*`（机械匹配 4 key，其中 3 key free_json：us_cpi_yoy_service、us_cpi_energy_service、us_cpi_service；**us_cpi_energy_yoy 为 pending_audit**，响应形状不符/未核验，不计入 free）+ `us_ppi_*`（3 key，b3 新增 us_ppi_minus_cpi 窗口未实测）+ 显式 4 key（university_of_michigan_consumer_sentiment、ppi_portfolio_management_and_investment_advice、wti_service、cboe_grude_oil_etf_volatility_index）+ b3 补录显式 2 key（`us_ppi`、`us_inflation_service`，窗口未实测），共 **11 free key + 1 pending_audit**。
 - 窗口分组（2026-11-28 preview 审计实测，频率按点数/年推断）：
 
 | 窗口组 | key | points | first→last | 点/年 | 频率推断 |
@@ -96,6 +107,7 @@ updated: 2026-11-29
 | 2559 点 | us_cpi_yoy_service、wti_service | 2559 | 2017-02-28→2026-11-27 | 262.6 | 日频尺度；CPI 月度统计前向填充（推断，须采样核实）；WTI 日频交易价格（推断） |
 | 4941 点 | us_cpi_energy_service、us_cpi_service、cboe_grude_oil_etf_volatility_index | 4941 | 2007-05-31→2026-10-14 | 255.0 | 日频尺度；CPI 月度统计前向填充（推断）；波动率指数日频（推断）；末端滞后约 6 周 |
 
+- b3 补录 3 key（us_ppi、us_inflation_service、us_ppi_minus_cpi）窗口未实测（无 window_facts 记录），不得类比上表五组窗口；us_ppi 与同名 PPI 两 key 不得混用；us_cpi_energy_yoy（pending）与 us_cpi_energy_service（free 水平值）不同 key 不同口径。
 - 命名陷阱：us_ppi_final_demand_aggregation_service 与 us_ppi_final_demand_yoy 同名"美国ppi"但窗口不同（1592 vs 8199），口径差异站点未声明，不得混用；cboe_grude_oil_etf_volatility_index 拼写 grude 为站点原值，照抄 key，解读写原油；ppi_portfolio_management_and_investment_advice name 明示 BLS PPI 投资组合管理分项（金融服务价格，非商品通胀）。
 - 异常起点：1952/1959/1972 起点极早，早于部分相应统计实际存在年代（最终需求 PPI 基期 2009-11，description 明示），推断站点回填/占位，引用早期段须核实。
 - ClickHouse 映射：`legulegu.series`，series_id=chartKey 原值（`us_cpi_yoy_service`、`cboe_grude_oil_etf_volatility_index`…；datahub 约定，与产品页 `<endpoint_slug>:<param>:<field>` 不同，管道建设中仅引用约定）。

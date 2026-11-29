@@ -6,7 +6,7 @@ status: candidate
 markets: [hk]
 asset_classes: [equity, index]
 horizon: 快照（无历史序列）
-related: [in-0012]
+related: [in-0012, in-0043, in-0075]
 formula: |
   快照型指标：恒生指数、恒生科技、恒生医疗保健、恒生创新药等指数的最新市盈率/股息率
   （self-valuation 返回 groups/total；列表端点返回 segments/nextOffset/total；字段内部结构未采样）
@@ -36,7 +36,7 @@ limitations: |
   覆盖指数清单以页面 meta 为准（恒生指数/恒生科技/恒生医疗保健/恒生创新药），是否含更多指数未验证。
   站点免责声明：第三方自动采集不保证准确。
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 恒生系列估值快照（hsi-overview）

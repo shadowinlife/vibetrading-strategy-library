@@ -1,12 +1,12 @@
 ---
 id: in-0052
 type: indicator
-title: 宏观增长、物价与流动性差值系列（datahub GDP/流动性/物价/消费族，13 key）
+title: 宏观增长、物价与流动性差值系列（datahub GDP/流动性/物价/消费/工业/杠杆率环比族，21 key）
 status: candidate
 markets: [ashare]
 asset_classes: [macro, equity]
 horizon: 月度/季度统计（日频尺度点，前向填充推断），中期宏观观察
-related: [in-0002, in-0037]
+related: [in-0002, in-0037, in-0071]
 formula: |
   GDP（4 key）：real_gdp_yoy=实际gdp季度值同比(%)；normal_gdp_yoy=名义gdp当年累计同比(%)
   （registry 定义：本期累计值÷上年同期累计值−1，非单季同比）；nominal_gdp=名义gdp当年累计值(亿元)；
@@ -15,13 +15,22 @@ formula: |
   m1_minus_ppi=M1同比−PPI同比；m2_yoy_cpi_yoy=M2同比−CPI同比（均为百分点差值）。
   市场估值（1 key）：free_float_market_cap_divide_m2=全部A股自由流通市值/M2(%)（站点俗称"牛市体温计"）。
   物价（3 key）：ppi_yoy=中国ppi同比(%)；cpi_yoy=中国cpi同比(%)；ppi_cpi=PPI同比−CPI同比（剪刀差）。
-  消费（1 key）：accumulated_rscg_yoy=社会消费品零售总额累计增长(%)。
+  消费（4 key）：accumulated_rscg_yoy=社会消费品零售总额累计增长(%)；b3 补录 accumulated_rscg=社会消费品零售总额累计值(亿元)、
+  accumulated_rscg_sl=社会消费品零售总额当期值(亿元)、rscg_yoy=社会消费品零售总额同比增长(%)（窗口未实测）。
+  流动性差值 b3 补录（1 key）：m1_minus_m2=m1-m2（name 原值；M1同比−M2同比剪刀差推断，与 in-0037 m1_yoy/m2_yoy 自算可核对）。
+  物价 b3 补录（1 key）：ppi_ppirm_yoy=中国ppi同比(%)-中国ppirm同比(%)（PPI−PPIRM 剪刀差，上游购进价格相对出厂价）。
+  工业生产 b3 补录（1 key）：cement_production_yoy=水泥产量同比增长(%)（实物量指标，地产链交叉印证）。
+  宏观杠杆率环比 b3 补录（2 key）：cn_household_lr_mom_change=居民部门宏观杠杆率环比变化、
+  cn_general_government_r_mom_change=政府部门宏观杠杆率环比变化（NIFD 口径，原始来源国家资产负债表研究中心；水平值 vip 族见 in-0071）。
 data_source: |
   legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
   须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 13 key，显式列表：
+  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 21 key，显式列表：
   real_gdp_yoy、normal_gdp_yoy、nominal_gdp、m2_divide_gdp、m2_yoy_afres_yoy、m2_yoy_nominal_gdp_yoy、
-  m1_minus_ppi、m2_yoy_cpi_yoy、free_float_market_cap_divide_m2、ppi_yoy、cpi_yoy、ppi_cpi、accumulated_rscg_yoy
+  m1_minus_ppi、m2_yoy_cpi_yoy、free_float_market_cap_divide_m2、ppi_yoy、cpi_yoy、ppi_cpi、accumulated_rscg_yoy；
+  b3 补录显式 8 key（pass2 精审 free_json，窗口未实测，无 window_facts 记录）：m1_minus_m2、ppi_ppirm_yoy、
+  accumulated_rscg、accumulated_rscg_sl、rscg_yoy、cement_production_yoy、cn_household_lr_mom_change、
+  cn_general_government_r_mom_change
   （不用 m2_*/m1_*/*gdp* 等宽 glob：会误命中 in-0037 的 m2_yoy/m1_yoy 与 us_* 美国系列）。
   频率与窗口以 2026-11-28 preview 审计实测（sheet/window_facts.json）为准，按 key 分组：
   - GDP（日频尺度，246.9 点/年≈交易日尺度）：real_gdp_yoy、normal_gdp_yoy、nominal_gdp、m2_divide_gdp
@@ -42,7 +51,7 @@ data_source: |
   与产品页端点族的 <endpoint_slug>:<param>:<field> 约定不同（ch-legulegu-sync 管道建设中，仅引用约定）。
 computation: |
   1. 按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)；
-  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 13 key 一批即可），限速 ≤1 请求/3 秒；
+  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 21 key 分 2 批），限速 ≤1 请求/3 秒；
   3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族已审计 free_json）；
   4. 按 GDP/流动性/市场估值/物价/消费分组落库，附 chartKey、窗口起点/末端与频率标签（日频尺度前向填充待核/混合密度）；
   5. 日频尺度组先采样核实是否月度/季度值前向填充，再决定日度分析可用性；流动性组剔除 1954 回填段与未来月末占位点；
@@ -50,7 +59,7 @@ computation: |
   7. 输出附数据日期、末端滞后与口径断点说明。
 unit: 同比/累计增长为 %；nominal_gdp 为亿元；差值系列（m2_yoy_afres_yoy/m2_yoy_nominal_gdp_yoy/m1_minus_ppi/m2_yoy_cpi_yoy/ppi_cpi）为百分点；free_float_market_cap_divide_m2 为 %；m2_divide_gdp 为比值（倍或 % 未声明，推断）。
 sources:
-  - title: 乐咕乐股网：数据中心 data-hub（GDP/流动性/物价/消费族 13 key，2026-11-28 逐 key preview 权限审计 free_json）
+  - title: 乐咕乐股网：数据中心 data-hub（GDP/流动性/物价/消费/工业/杠杆率环比族 21 key（b2 13 key 实测窗口 + b3 pass2 新 8 key 窗口未实测））
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
   - title: 国家统计局（GDP/CPI/PPI/社零原始来源；转引，站点未声明转引路径）
@@ -58,6 +67,9 @@ sources:
     date: 2026-11-29
   - title: 中国人民银行（M2/社融原始来源；转引，站点未声明转引路径）
     url: http://www.pbc.gov.cn/
+    date: 2026-11-29
+  - title: 国家资产负债表研究中心 NIFD（b3 补录杠杆率环比 2 key 原始来源，description 明示；转引，站点未声明转引路径）
+    url: http://www.nifd.cn/
     date: 2026-11-29
 intended_use: 宏观增长（GDP/社零）、物价（CPI/PPI）与流动性差值（M2−社融/M2−名义GDP/M1−PPI/M2−CPI）的中期观察，供股市宏观环境与剩余流动性判断（与 in-0002 巴菲特指标、in-0037 货币社融增速互补）。
 limitations: |
@@ -67,6 +79,9 @@ limitations: |
   （回填/占位推断），末端 2026-11-30 晚于审计日为未来月末（前向填充占位推断），均须采样核实。
   日频尺度点推断为月度/季度统计前向填充，未采样核实前不得当日度信号。
   m1_minus_ppi 含 2025-01 M1 修订口径断点（新旧不可拼接）；社融 2023-01 统计范围调整；PPI 基期轮换。
+  b3 补录（2026-11-29）：8 新 key 窗口未实测，停更/滞后以实测为准；社零累计值/当期值/同比三口径不得混用；
+  杠杆率环比 2 key 为 NIFD 口径（原始来源国家资产负债表研究中心），与 in-0071 水平值 vip 族组合须对齐窗口；
+  m1_minus_m2 含 2025-01 M1 修订口径断点（同 m1_minus_ppi）。
   m2_divide_gdp description 为 null（语义按 name 推断）；自由流通市值/M2 与 in-0002 巴菲特指标（市值/GDP，
   分母用上年度 GDP）分母不同不可互换；站点"突破15%后快速下跌"为站点描述主张，未在本库验证。
   站点免责声明：数据来自第三方自动采集，不保证准确。
@@ -78,7 +93,7 @@ updated: 2026-11-29
 
 ## 口径说明
 
-- 覆盖（显式列表，机械匹配 registry free_json key）：GDP 4 key（`real_gdp_yoy`、`normal_gdp_yoy`、`nominal_gdp`、`m2_divide_gdp`）+ 流动性差值 4 key（`m2_yoy_afres_yoy`、`m2_yoy_nominal_gdp_yoy`、`m1_minus_ppi`、`m2_yoy_cpi_yoy`）+ 市场估值 1 key（`free_float_market_cap_divide_m2`）+ 物价 3 key（`ppi_yoy`、`cpi_yoy`、`ppi_cpi`）+ 消费 1 key（`accumulated_rscg_yoy`），共 **13 key**。不用 `m2_*`/`*gdp*` 宽 glob（会误命中 in-0037 的 `m2_yoy`/`m1_yoy` 与 `us_*` 美国系列）。
+- 覆盖（显式列表，机械匹配 registry free_json key）：GDP 4 key（`real_gdp_yoy`、`normal_gdp_yoy`、`nominal_gdp`、`m2_divide_gdp`）+ 流动性差值 4 key（`m2_yoy_afres_yoy`、`m2_yoy_nominal_gdp_yoy`、`m1_minus_ppi`、`m2_yoy_cpi_yoy`）+ 市场估值 1 key（`free_float_market_cap_divide_m2`）+ 物价 3 key（`ppi_yoy`、`cpi_yoy`、`ppi_cpi`）+ 消费 1 key（`accumulated_rscg_yoy`）+ b3 补录 8 key（`m1_minus_m2`、`ppi_ppirm_yoy`、`accumulated_rscg`、`accumulated_rscg_sl`、`rscg_yoy`、`cement_production_yoy`、`cn_household_lr_mom_change`、`cn_general_government_r_mom_change`，窗口未实测），共 **21 key**。不用 `m2_*`/`*gdp*` 宽 glob（会误命中 in-0037 的 `m2_yoy`/`m1_yoy` 与 `us_*` 美国系列）。
 - 定义按 registry name/description 原值：normal_gdp_yoy 为**当年累计同比**（本期累计÷上年同期累计−1，非单季同比）；real_gdp_yoy 为实际 GDP 季度值同比；m2_divide_gdp description 为 null（语义按 name 推断）；free_float_market_cap_divide_m2 = 全部A股自由流通市值/M2，站点俗称"牛市体温计"。
 - 窗口分组（2026-11-28 preview 审计实测，频率按点数/年推断）：
 
