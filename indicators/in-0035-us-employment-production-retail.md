@@ -1,7 +1,7 @@
 ---
 id: in-0035
 type: indicator
-title: 美国就业、生产与零售系列（datahub 非农/职位空缺/失业率/耐用品订单/库存销售比/零售/GDP/萨姆法则/重卡/鸡蛋价格，21 key + 1 pending_audit）
+title: 美国就业、生产与零售系列（datahub 非农/职位空缺/失业率/耐用品订单/库存销售比/零售/GDP/萨姆法则/重卡/鸡蛋价格，22 key + 1 pending_audit）
 status: candidate
 markets: [us]
 asset_classes: [macro, employment, retail]
@@ -36,7 +36,7 @@ formula: |
 data_source: |
   legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
   须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 21 free key + 1 pending_audit key，
+  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 22 free key + 1 pending_audit key，
   glob：manufacturers_*（4 key：b2 3 key + b3 pass2 新 manufacturers_new_orders_total_manufacturing_yoy 美国制造商新订单总制造业同比，窗口未实测）、
   us_durables_*（2 key）；
   显式：job_openings_total_nonfarm、all_employees_oil_and_gas_extraction、
@@ -71,7 +71,7 @@ data_source: |
   与产品页端点族的 <endpoint_slug>:<param>:<field> 约定不同（ch-legulegu-sync 管道建设中，仅引用约定）。
 computation: |
   1. 按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)；
-  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 21 free key 一批；pending_audit 的 us_unemployment_yoy_service 不请求），限速 ≤1 请求/3 秒；
+  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 22 free key 一批；pending_audit 的 us_unemployment_yoy_service 不请求），限速 ≤1 请求/3 秒；
   3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族已审计 free_json）；
   4. 各序列按 chartKey 落库，附窗口起点/末端与频率标签（日频尺度前向填充待核/混合密度/停更）；
   5. 日频尺度点先采样核实是否月度前向填充再用于日度分析；混合密度窗口先采样定频；
@@ -79,7 +79,7 @@ computation: |
   7. 输出附数据日期与末端滞后/停更说明。
 unit: "混合：%（同比/失业率）；比率（库存销售比，无量纲）；千人（us_non_farm_payroll_service）；百万美元（us_durables_service、us_retail_sales_service）；十亿美元（us_gdp_service）"
 sources:
-  - title: 乐咕乐股网：数据中心 data-hub（美国就业生产零售 21 free key（b2 15 + b3 pass2 新 6 窗口未实测）+ us_unemployment_yoy_service pending_audit）
+  - title: 乐咕乐股网：数据中心 data-hub（美国就业生产零售 22 free key（b2 15 + manufacturers glob 计数核对 1 + b3 pass2 新 6，新 key 窗口未实测）+ us_unemployment_yoy_service pending_audit）
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
   - title: 美国劳工统计局 BLS（非农/失业率/职位空缺 JOLTS/鸡蛋均价原始发布机构；转引，站点未声明转引路径，部分 description 明示取自 FRED）
@@ -112,7 +112,7 @@ updated: 2026-11-29
 
 ## 口径说明
 
-- 覆盖（glob 机械匹配 registry free_json key）：`manufacturers_*`（4 key，b3 新增 manufacturers_new_orders_total_manufacturing_yoy 窗口未实测）+ `us_durables_*`（2 key）+ 显式 10 key（job_openings_total_nonfarm、all_employees_oil_and_gas_extraction、motor_vehicle_retail_sales_heavy_weight_trucks_service、retailers_inventories_to_sales_ratio、total_business_inventories_to_sales_ratio、average_price_eggs_grade_a、us_unemployment_service、us_non_farm_payroll_service、us_gdp_service、us_retail_sales_service）+ b3 补录显式 6 key（`us_non_farm_payroll_yoy_service`、`us_retail_sales_yoy_service`、`us_unemployment_rate_sam_rule`、`us_gdp_yoy_service`、`us_gdp_per_capita_service`、`us_gdp_per_capita_yoy_service`，窗口未实测），共 **21 free key**；另 **us_unemployment_yoy_service 为 pending_audit**（响应形状不符/未核验，不计入 free，复审前不请求）。
+- 覆盖（glob 机械匹配 registry free_json key）：`manufacturers_*`（4 key，b3 新增 manufacturers_new_orders_total_manufacturing_yoy 窗口未实测）+ `us_durables_*`（2 key）+ 显式 10 key（job_openings_total_nonfarm、all_employees_oil_and_gas_extraction、motor_vehicle_retail_sales_heavy_weight_trucks_service、retailers_inventories_to_sales_ratio、total_business_inventories_to_sales_ratio、average_price_eggs_grade_a、us_unemployment_service、us_non_farm_payroll_service、us_gdp_service、us_retail_sales_service）+ b3 补录显式 6 key（`us_non_farm_payroll_yoy_service`、`us_retail_sales_yoy_service`、`us_unemployment_rate_sam_rule`、`us_gdp_yoy_service`、`us_gdp_per_capita_service`、`us_gdp_per_capita_yoy_service`，窗口未实测），共 **22 free key**；另 **us_unemployment_yoy_service 为 pending_audit**（响应形状不符/未核验，不计入 free，复审前不请求）。
 - 窗口分组（2026-11-28 preview 审计实测，频率按点数/年推断）：
 
 | 窗口组 | key | points | first→last | 点/年 | 频率推断 |

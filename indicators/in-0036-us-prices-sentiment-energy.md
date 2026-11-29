@@ -1,7 +1,7 @@
 ---
 id: in-0036
 type: indicator
-title: 美国物价、信心与能源系列（datahub CPI/PPI/通胀率/密歇根信心/WTI/原油ETF波动率，11 key + 1 pending_audit）
+title: 美国物价、信心与能源系列（datahub CPI/PPI/通胀率/密歇根信心/WTI/原油ETF波动率，12 key + 1 pending_audit）
 status: candidate
 markets: [us]
 asset_classes: [macro, inflation, energy]
@@ -26,7 +26,7 @@ formula: |
 data_source: |
   legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
   须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 11 free key + 1 pending_audit key，
+  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）共 12 free key + 1 pending_audit key，
   glob：us_cpi_*（机械匹配 4 key：us_cpi_yoy_service、us_cpi_energy_service、us_cpi_service 3 key free_json
   + us_cpi_energy_yoy pending_audit，见下）、us_ppi_*（3 key：b2 2 key + b3 pass2 新 us_ppi_minus_cpi 美国ppi同比−cpi同比差值，窗口未实测）；
   显式：university_of_michigan_consumer_sentiment、ppi_portfolio_management_and_investment_advice、
@@ -53,7 +53,7 @@ data_source: |
   与产品页端点族的 <endpoint_slug>:<param>:<field> 约定不同（ch-legulegu-sync 管道建设中，仅引用约定）。
 computation: |
   1. 按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)；
-  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 11 free key 一批；pending_audit 的 us_cpi_energy_yoy 不请求），限速 ≤1 请求/3 秒；
+  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 12 free key 一批；pending_audit 的 us_cpi_energy_yoy 不请求），限速 ≤1 请求/3 秒；
   3. 解析 xAxis/series，series 与 keys 顺序对齐；restrict=true 表示无权限（本族已审计 free_json）；
   4. 各序列按 chartKey 落库，附窗口起点/末端与频率标签（日频尺度前向填充待核/混合密度/停更）；
   5. 日频尺度点先采样核实是否月度前向填充再用于日度分析；混合密度窗口先采样定频；
@@ -61,7 +61,7 @@ computation: |
   7. 输出附数据日期与末端滞后/停更说明。
 unit: "混合：%（us_cpi_yoy_service）；指数点（CPI/能源CPI/PPI/密歇根信心/波动率指数，基期站点未声明，除 PPIFIS 2009-11=100）；WTI 价格单位站点未声明（惯例美元/桶，推断）"
 sources:
-  - title: 乐咕乐股网：数据中心 data-hub（美国物价信心能源 11 free key（b2 9 + b3 pass2 新 2 窗口未实测）+ us_cpi_energy_yoy pending_audit）
+  - title: 乐咕乐股网：数据中心 data-hub（美国物价信心能源 12 free key（b2 9 + us_ppi_* glob 计数核对 us_ppi_minus_cpi 1 + b3 pass2 新 2，新 key 窗口未实测）+ us_cpi_energy_yoy pending_audit）
     url: https://www.legulegu.com/stockdata/data-hub
     date: 2026-11-29
   - title: 美国劳工统计局 BLS（CPI/PPI 原始发布机构；转引，站点未声明转引路径，部分 description 明示取自 FRED）
@@ -96,7 +96,7 @@ updated: 2026-11-29
 
 ## 口径说明
 
-- 覆盖（glob 机械匹配 registry free_json key）：`us_cpi_*`（机械匹配 4 key，其中 3 key free_json：us_cpi_yoy_service、us_cpi_energy_service、us_cpi_service；**us_cpi_energy_yoy 为 pending_audit**，响应形状不符/未核验，不计入 free）+ `us_ppi_*`（3 key，b3 新增 us_ppi_minus_cpi 窗口未实测）+ 显式 4 key（university_of_michigan_consumer_sentiment、ppi_portfolio_management_and_investment_advice、wti_service、cboe_grude_oil_etf_volatility_index）+ b3 补录显式 2 key（`us_ppi`、`us_inflation_service`，窗口未实测），共 **11 free key + 1 pending_audit**。
+- 覆盖（glob 机械匹配 registry free_json key）：`us_cpi_*`（机械匹配 4 key，其中 3 key free_json：us_cpi_yoy_service、us_cpi_energy_service、us_cpi_service；**us_cpi_energy_yoy 为 pending_audit**，响应形状不符/未核验，不计入 free）+ `us_ppi_*`（3 key，b3 新增 us_ppi_minus_cpi 窗口未实测）+ 显式 4 key（university_of_michigan_consumer_sentiment、ppi_portfolio_management_and_investment_advice、wti_service、cboe_grude_oil_etf_volatility_index）+ b3 补录显式 2 key（`us_ppi`、`us_inflation_service`，窗口未实测），共 **12 free key + 1 pending_audit**。
 - 窗口分组（2026-11-28 preview 审计实测，频率按点数/年推断）：
 
 | 窗口组 | key | points | first→last | 点/年 | 频率推断 |
