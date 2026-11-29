@@ -1,77 +1,99 @@
 ---
 id: in-0057
 type: indicator
-title: 申万行业20日均线统计系列（datahub sw_ma20 族 31 key，语义待核，会员权限受限）
-status: blocked_by_permission
+title: 申万行业20日均线统计系列（自持可得 ashare 自算：宽度占比/指数MA20，原 datahub sw_ma20 族 31 key）
+status: candidate
 markets:
 - ashare
 asset_classes:
 - equity
 - industry
-horizon: 日频推断（registry frequency unknown），行业宽度/趋势观察
+horizon: 日频（ashare.stk_daily / idx_sw_daily 自算，窗口 20 日），行业宽度/趋势观察
 related:
 - in-0049
 - in-0048
 formula: |
-  申万行业20日均线统计（name 原值"申万行业:XX20日均线统计"），语义站点未声明，两种推断待核：
-  (a) 行业成分股中收盘价高于20日均线的股票数量占比（市场宽度，按 datahub ma20_* 族惯例推断，参照 in-0049 ma20_all=全部a股:20日线）；
-  (b) 行业指数20日均线值本身。解锁后必须采样核实是占比还是均线值，再决定用法。
-  参数维度：申万一级行业代码（31 个，同 in-0055 代码表）。
+  原 legulegu 语义双推断（占比 vs 均线值），自持两种均可计算，明确给出计算式（均为**自算**口径）：
+  (a) 行业宽度占比（主口径，与 in-0049 同构）= 行业当日成分股中 close > MA20(close,20) 的家数占比 ×100%。
+      MA20(close,20) = 个股 stk_daily.close 的滚动 20 日均值（含当日）；
+      当日成分按 ashare.idx_sw_member_all 的 in_date/out_date point-in-time 取（in_date<=t 且 out_date 为空或 >t）。
+  (b) 行业指数 MA20（备选）= ashare.idx_sw_daily.close 的滚动 20 日均值（含当日），指数点。
+  自算口径自定义（窗口 20 日、成分按 point-in-time），与 legulegu 原值口径可能不同，须标注"自算"，不声称还原原值。
+  参数维度：申万行业（原 legulegu 族为一级 31 行业；自持可按 idx_sw_member_all 层级扩展到二/三级）。
 data_source: |
-  legulegu data-hub 聚合探针端点 POST /api/get-aggregation-data/preview?token=<MD5(当天 YYYY-MM-DD)>，
-  须带 X-CSRF-TOKEN 头（取法见 ACCESS.md），body {"requestedDataKeys":[...]}（每批 ≤20 key）；
-  响应 xAxis/series/yAxisNames 与 keys 顺序对齐。本族 chartKey（=series_id 原值）：glob `sw_ma20_*.si`，共 **31 key**，均 vip_blocked
-  **权限事实（最终）**：2026-11-29 pass2 逐 key 精审，本族 31 key 均 vip_blocked，
-  preview 探针返回 {"restrict":true}，匿名不可取；解锁条件=legulegu 站点会员/登录权限。
-  窗口/频率未实测（vip key 无 window_facts 记录），权限开通后逐 key 实测为准，不得断言频率与历史深度。
-  ClickHouse 映射：legulegu.series，datahub 系列 series_id=chartKey 原值（如 sw_ma20_801010.si），
-  与产品页端点族的 <endpoint_slug>:<param>:<field> 约定不同；管道就绪，权限开通即可加载。
+  自持 ClickHouse（宿主 47.98.53.40，库 ashare，ch-ashare-sync 经 Tushare 官方源同步）：
+  **ashare.stk_daily**（个股日线）：ts_code, trade_date, open, high, low, close, pre_close, change, pct_chg, vol, amount。
+  **ashare.idx_sw_member_all**（申万成分股，point-in-time）：l1_code, l1_name, l2_code, l2_name, l3_code, l3_name,
+  ts_code, name, in_date, out_date, is_new；实测 5919 行。
+  **ashare.idx_sw_daily**（申万行业指数日线，官方申万宏源指数）：ts_code, trade_date, name, close 等；
+  实测 2,397,839 行 / 689 指数 / 2000-01-04→2026-11-27（一级 59 + 二级 238 + 三级 573，idx_sw_classify）。
+  series_id 映射：legulegu chartKey sw_ma20_801150.si ↔ ashare idx_sw_daily.ts_code='801150.SI'
+  （代码段相同，后缀 .si↔.SI）；行业名以 idx_sw_daily.name / idx_sw_classify 为准。
+  legulegu 降为**方法参考**（指标定义/口径学习来源，非数据源，ADR-0007）：原 datahub sw_ma20_*.si 共 31 key
+  均 vip_blocked 为历史权限事实，语义双推断（占比 vs 均线值）保留为方法参考，不再爬取核实。
 computation: |
-  1. （权限开通后）按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)，并具备会员登录态；
-  2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 31 key 分 2 批），限速 ≤1 请求/3 秒；
-  3. 解析 xAxis/series，series 与 keys 顺序对齐；若仍 restrict=true 表示权限未开通或存在 key 级权限差异，逐 key 记录，不绕权限；
-  4. 按 key 落库，附 chartKey、窗口起点/末端与频率标签（开通后逐 key 实测为准）；
-  5. 先采样核实语义（占比 0~100% 还是指数点均线值），核实前不得用于任何方向性判断；
-  6. 若为占比，核实停牌股剔除规则（参照 in-0049 族 description）；输出附语义核实结果与数据日期。
-unit: '%（占比，推断 a）或指数点（均线值，推断 b）——语义待核，未定前不标定量纲'
+  主口径 (a) 行业宽度占比（自算，窗口 20 日）：
+  1. 对每个交易日 t，从 ashare.idx_sw_member_all 取行业当日成分：in_date<=t 且（out_date 为空或 out_date>t），
+     按 l1_code/l2_code/l3_code 选定行业层级；
+  2. 对每只成分股从 ashare.stk_daily 取 close 序列，计算 MA20 = 最近 20 个交易日 close 均值（含当日，不足 20 日的新股剔除并声明）；
+  3. 停牌剔除规则（自定义，须声明）：当日无交易记录或 vol=0 的个股视为停牌，从分子分母同时剔除；
+  4. 宽度占比 = count(close_t > MA20_t) / 当日有效成分家数 ×100%，按行业逐日输出，标注"自算/窗口20日/成分point-in-time"。
+  备选 (b) 行业指数 MA20（自算）：
+  5. SELECT ts_code, trade_date, close FROM ashare.idx_sw_daily WHERE ts_code=<行业指数代码>，
+     MA20 = close 滚动 20 日均值（含当日），指数点；
+  6. 输出附数据日期、口径标签（a 占比% / b 指数点）与停牌/新股剔除规则声明；不声称还原 legulegu 原值。
+unit: '%（宽度占比，主口径 a，自算）；备选 b 为指数点（行业指数 MA20，自算）'
 sources:
-- title: 乐咕乐股网：数据中心 data-hub（申万行业20日均线统计系列，2026-11-29 pass2 逐 key 精审 vip_blocked，preview 返回 restrict:true）
+- title: Tushare 申万行业日线行情接口文档（sw_daily，ashare.idx_sw_daily 官方同源；自持 CH 宿主 47.98.53.40 库 ashare 经 ch-ashare-sync 同步）
+  url: https://tushare.pro/document/2?doc_id=327
+  date: '2026-11-29'
+- title: Tushare 申万行业成分构成(分级)接口文档（index_member_all，ashare.idx_sw_member_all 同源，point-in-time 成分）
+  url: https://tushare.pro/document/2?doc_id=335
+  date: '2026-11-29'
+- title: 乐咕乐股网：数据中心 data-hub（方法参考：指标定义/口径学习来源，非数据源，ADR-0007；原 sw_ma20 族 31 key vip_blocked、语义双推断为历史事实）
   url: https://www.legulegu.com/stockdata/data-hub
   date: '2026-11-29'
-intended_use: 解锁后观察行业层面宽度/均线状态，判断行业趋势参与度（与 in-0049 全市场宽度、in-0056 行业价格组合）。
+intended_use: 观察行业层面宽度/均线状态，判断行业趋势参与度（与 in-0049 全市场宽度、in-0056 行业价格组合）；主口径取 (a) 宽度占比（与 in-0049 同构），(b) 备选。
 limitations: |
-  blocked_by_permission：缺的是 legulegu 站点会员/登录权限——2026-11-29 pass2 逐 key 精审，
-  preview 探针对本族 31 key 返回 {"restrict":true}，匿名不可取；解锁条件=站点会员权限（开通后逐 key 复测为准）。
-  **不得当成否定结论**：指标定义本身有效，只是本环境无数据；权限开通后即可经就绪管道加载，无需重新定义指标。
-  窗口/频率/滞后未实测（vip key 无 window_facts 记录），registry frequency 多为 unknown，不得断言频率或历史深度。
-  语义双推断（占比 vs 均线值）是本条目最大不确定性，解锁后采样核实前不得引用读数。
-  若为占比，停牌剔除/池范围未声明；与 in-0049 免费 ma20_*（全市场/指数池）池不同，数值不可直接互比。
-  站点免责声明：数据来自第三方自动采集，不保证准确。
+  ADR-0007 自持转向：本族由 blocked_by_permission 转 candidate——自持 ashare 可计算两种口径，
+  legulegu 会员墙对申万族形同虚设；legulegu 仅作方法参考，不再爬数据。
+  **自算口径**：窗口 20 日、成分按 idx_sw_member_all point-in-time、停牌/新股剔除规则均为自定义并须声明；
+  与 legulegu 原值口径可能不同，不声称还原原值，读数必须标注"自算"。
+  原语义双推断（占比 vs 均线值）不再需要解锁核实：自持两种都算，主口径 (a) 宽度占比、备选 (b) 指数 MA20，
+  但不得把自算值当作 legulegu 原序列的替代读数直接互比。
+  与 in-0049 免费 ma20_*（全市场/指数池）池不同（行业 vs 全市场），数值不可直接互比；
+  行业分类版本修订断点按 idx_sw_classify 对齐；成分表 is_new/out_date 边界须按 point-in-time 严格执行，避免前视。
 created: '2026-11-29'
 updated: '2026-11-29'
 ---
 
-# 申万行业20日均线统计系列（datahub sw_ma20 族 31 key，语义待核，会员权限受限）
+# 申万行业20日均线统计系列（自持可得 ashare 自算：宽度占比/指数MA20，原 datahub sw_ma20 族 31 key）
 
 ## 口径说明
 
-- 覆盖（机械匹配 registry key）：glob `sw_ma20_*.si`，共 **31 key**，均 vip_blocked。全量 key 以 registry.json 为准（pass2 逐 key 精审，access_status 为最终事实）。
-- 参数表：申万一级 31 行业（代码表同 in-0055），全量以 registry 为准。
-- 命名陷阱：key 名 sw_ma20 与 in-0049 的 ma20_*（above-MA 占比）同构但池不同（行业 vs 全市场/指数）；语义以解锁后采样为准，不得按 key 字面直接当均线值。
-- ClickHouse 映射：`legulegu.series`，series_id=chartKey 原值（datahub 约定，与产品页 `<endpoint_slug>:<param>:<field>` 不同）；管道就绪，权限开通即可加载。
+- ADR-0007 自持转向：外部站点（legulegu）只作指标方法参考，不再爬数据；本族改由自持 ClickHouse ashare 自算，status 由 blocked_by_permission 转 candidate。
+- 原语义双推断（占比 vs 均线值）自持两种均可计算：主口径 (a) 行业宽度占比（与 in-0049 同构），备选 (b) 行业指数 MA20；均为**自算**口径（窗口 20 日、成分 point-in-time），与 legulegu 原值口径可能不同，不声称还原原值。
+- 数据事实（brain 2026-11-29 实测）：ashare.idx_sw_member_all 5919 行（l1/l2/l3 分级 + in_date/out_date/is_new）；ashare.idx_sw_daily 2,397,839 行 / 689 指数 / 2000-01-04→2026-11-27（一级 59 + 二级 238 + 三级 573，idx_sw_classify）。
+- series_id 映射：legulegu chartKey `sw_ma20_801150.si` ↔ ashare `idx_sw_daily.ts_code='801150.SI'`（代码段相同，后缀 .si↔.SI）；行业名以 idx_sw_daily.name / idx_sw_classify 为准。
+- 命名陷阱（方法参考）：key 名 sw_ma20 与 in-0049 的 ma20_*（above-MA 占比）同构但池不同（行业 vs 全市场/指数）；自算主口径取宽度占比即沿用该同构定义。
 
 ## 计算步骤
 
-1. （权限开通后）按 ACCESS.md 配方取会话 cookie 与 _csrf（GET /stockdata/a-ttm-lyr 取 meta），token=MD5(当天 YYYY-MM-DD，Asia/Shanghai)，并具备会员登录态；
-2. POST preview，requestedDataKeys 按 ≤20 key/批 分批（本族 31 key 分 2 批），限速 ≤1 请求/3 秒；
-3. 解析 xAxis/series，series 与 keys 顺序对齐；若仍 restrict=true 表示权限未开通或存在 key 级权限差异，逐 key 记录，不绕权限；
-4. 按 key 落库，附 chartKey、窗口起点/末端与频率标签（开通后逐 key 实测为准）；
-5. 先采样核实语义（占比 0~100% 还是指数点均线值），核实前不得用于任何方向性判断；
-6. 若为占比，核实停牌股剔除规则（参照 in-0049 族 description）；输出附语义核实结果与数据日期。
+主口径 (a) 行业宽度占比（自算，窗口 20 日）：
+
+1. 对每个交易日 t，从 `ashare.idx_sw_member_all` 取行业当日成分：`in_date<=t` 且（`out_date` 为空或 `out_date>t`），按 l1_code/l2_code/l3_code 选定行业层级；
+2. 对每只成分股从 `ashare.stk_daily` 取 close 序列，计算 MA20 = 最近 20 个交易日 close 均值（含当日，不足 20 日的新股剔除并声明）；
+3. 停牌剔除规则（自定义，须声明）：当日无交易记录或 vol=0 的个股视为停牌，从分子分母同时剔除；
+4. 宽度占比 = count(close_t > MA20_t) / 当日有效成分家数 ×100%，按行业逐日输出，标注"自算/窗口20日/成分point-in-time"。
+
+备选 (b) 行业指数 MA20（自算）：
+
+5. `SELECT ts_code, trade_date, close FROM ashare.idx_sw_daily WHERE ts_code=<行业指数代码>`，MA20 = close 滚动 20 日均值（含当日），指数点；
+6. 输出附数据日期、口径标签（a 占比% / b 指数点）与停牌/新股剔除规则声明；不声称还原 legulegu 原值。
 
 ## 解读注意
 
-- 若核实为宽度占比：行业宽度极高=行业内普涨过热，极低=冰点；与行业指数点位背离是抱团/宽度恶化线索（参照 in-0049 解读）。
-- 若核实为均线值：只作趋势参考，均线信号滞后。
-- 本条目 blocked_by_permission：缺的是站点会员权限，不是指标无效；解锁前不得引用任何数值读数，解锁后先逐 key 实测窗口/频率再使用。
-- 解锁后历史分位须注明实测窗口；preview 免费窗口（如有）不是全历史，长周期分析须另取全量并核实口径。
+- 宽度占比（主口径 a）：行业宽度极高=行业内普涨过热，极低=冰点；与行业指数点位背离是抱团/宽度恶化线索（参照 in-0049 解读）。
+- 指数 MA20（备选 b）：只作趋势参考，均线信号滞后。
+- 自算值必须标注"自算/窗口自定义"，不得当作 legulegu 原序列读数引用；与 in-0049 全市场宽度池不同，数值不可直接互比。
+- 成分 point-in-time 严格执行（in_date/out_date），避免前视偏差；行业分类版本修订处历史不可比，先按 idx_sw_classify 对齐版本。
