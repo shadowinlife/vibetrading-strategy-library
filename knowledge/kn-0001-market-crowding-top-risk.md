@@ -6,6 +6,7 @@ status: research_only
 markets: [ashare]
 asset_classes: [equity]
 horizon: 数周至数月（顶部预警窗口）
+tags: [crowding, overheating, top-risk]
 indicators: [in-0003]
 related: [kn-0003]
 sources:
@@ -15,7 +16,7 @@ sources:
 intended_use: A 股大盘与组合层面的顶部风险预警、拥挤度判断与仓位风控辅助；与估值类条目（kn-0003）组合使用。
 limitations: 本条目整体为 research_only：集成框架（RED/YELLOW/GREEN）未在本库独立复验；2026-11-26 首轮验证仅对两融背离子信号做了沪市口径事件研究（触发日后 60 日指数平均 -1.80% vs 非触发日 +1.78%，方向支持，重叠事件/单市场/单信号族，非集成验证）；数据依赖 ClickHouse/Tushare（本环境无），免费源仅部分可得（见 in-0003 limitations）；仅适用 A 股；信号是决策辅助，不是交易指令。引用必须标注"未验证，仅供参考"。
 created: 2026-11-25
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 市场拥挤/过热与顶部风险（A 股）
