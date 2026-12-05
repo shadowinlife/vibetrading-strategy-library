@@ -221,6 +221,54 @@ class TestEntryValidation(TempLibraryCase):
                 report = library.validate_library(self.root)
                 self.assertTrue(report.ok, library.format_report(report))
 
+    def test_accepts_futures_market(self) -> None:
+        fm = legal_fm("strategy", "st-0001", markets=["futures"])
+        self.write("strategies/st-0001-x.md", fm)
+        report = library.validate_library(self.root)
+        self.assertTrue(report.ok, library.format_report(report))
+
+    def test_rejects_invalid_market(self) -> None:
+        fm = legal_fm("knowledge", "kn-0001", markets=["options"])
+        self.write("knowledge/kn-0001-x.md", fm)
+        report = library.validate_library(self.root)
+        self.assertFalse(report.ok)
+        self.assertTrue(any("markets" in e for e in self.errors_for(report, "knowledge/kn-0001-x.md")))
+
+    def test_accepts_frequency_completeness_tags(self) -> None:
+        fm = legal_fm(
+            "strategy",
+            "st-0001",
+            frequency="daily",
+            completeness="full_rules",
+            tags=["small-cap", "rotation"],
+        )
+        self.write("strategies/st-0001-x.md", fm)
+        report = library.validate_library(self.root)
+        self.assertTrue(report.ok, library.format_report(report))
+
+    def test_rejects_invalid_frequency(self) -> None:
+        fm = legal_fm("strategy", "st-0001", frequency="hourly")
+        self.write("strategies/st-0001-x.md", fm)
+        report = library.validate_library(self.root)
+        self.assertFalse(report.ok)
+        self.assertTrue(any("frequency" in e for e in self.errors_for(report, "strategies/st-0001-x.md")))
+
+    def test_rejects_invalid_completeness(self) -> None:
+        fm = legal_fm("strategy", "st-0001", completeness="complete")
+        self.write("strategies/st-0001-x.md", fm)
+        report = library.validate_library(self.root)
+        self.assertFalse(report.ok)
+        self.assertTrue(any("completeness" in e for e in self.errors_for(report, "strategies/st-0001-x.md")))
+
+    def test_rejects_invalid_tags(self) -> None:
+        for bad_tags in ("small-cap", ["small-cap", "  "], [1]):
+            with self.subTest(bad_tags=bad_tags):
+                fm = legal_fm("strategy", "st-0001", tags=bad_tags)
+                self.write("strategies/st-0001-x.md", fm)
+                report = library.validate_library(self.root)
+                self.assertFalse(report.ok)
+                self.assertTrue(any("tags" in e for e in self.errors_for(report, "strategies/st-0001-x.md")))
+
 
 class TestRegister(TempLibraryCase):
     """register_candidate: collision, acceptance outside dirs, self-reference, location independence."""
@@ -412,6 +460,30 @@ class TestIndexSearch(CliCase):
         result = self.cli("index")
         self.assertEqual(result.returncode, 1)
         self.assertFalse((self.root / "index.json").exists())
+
+    def test_index_includes_tag_fields_with_defaults(self) -> None:
+        self.write(
+            "strategies/st-0001-tagged.md",
+            legal_fm(
+                "strategy",
+                "st-0001",
+                frequency="weekly",
+                completeness="partial_rules",
+                tags=["small-cap"],
+            ),
+        )
+        result = self.cli("index")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        data = json.loads((self.root / "index.json").read_text(encoding="utf-8"))
+        by_id = {e["id"]: e for e in data["entries"]}
+        tagged = by_id["st-0001"]
+        self.assertEqual(tagged["frequency"], "weekly")
+        self.assertEqual(tagged["completeness"], "partial_rules")
+        self.assertEqual(tagged["tags"], ["small-cap"])
+        untagged = by_id["kn-0001"]
+        self.assertIsNone(untagged["frequency"])
+        self.assertIsNone(untagged["completeness"])
+        self.assertEqual(untagged["tags"], [])
 
     def test_index_serializes_entries_with_unquoted_dates(self) -> None:
         text = (

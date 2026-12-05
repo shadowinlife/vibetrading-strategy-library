@@ -47,7 +47,7 @@ status: candidate
 | `type` | enum | `knowledge` / `strategy` / `indicator` | `knowledge` |
 | `title` | string | 非空，一句话说清条目内容 | `两融背离作为顶部预警的子信号` |
 | `status` | enum | 6 值之一，见第 6 节 | `candidate` |
-| `markets` | string[] | 非空，取值只能是 `ashare` / `hk` / `us` / `crypto` | `[ashare, hk]` |
+| `markets` | string[] | 非空，取值只能是 `ashare` / `hk` / `us` / `crypto` / `futures` | `[ashare, hk]` |
 | `sources` | object[] | 至少 1 条，每条含 `title` / `url` / `date` | 见下方 |
 | `intended_use` | string | 非空，声明条目用于什么判断 | `判断 A 股指数在高位的回落风险` |
 | `limitations` | string | 非空，声明不适用场景与已知缺陷 | `不适用于单边牛市早期；样本以大盘股为主` |
@@ -70,11 +70,44 @@ status: candidate
 | --- | --- | --- | --- |
 | `asset_classes` | string[] | 自由标签，建议小写英文 | `[equity, index]` |
 | `horizon` | string | 观察或持有周期 | `swing` |
+| `frequency` | string | 决策/信号频率，闭集，见 4.1 | `daily` |
+| `completeness` | string | 规则完善程度，闭集，见 4.2 | `full_rules` |
+| `tags` | string[] | 自由分类标签，建议小写英文或中文短词 | `[small-cap, rotation]` |
 | `indicators` | string[] | indicator 条目 id，必须存在于库中 | `[in-0001]` |
 | `related` | string[] | 条目 id，必须存在于库中，可跨类型 | `[kn-0003]` |
 | `combination_hints` | string | 与其他条目组合使用时的提示 | `与趋势条目同向时提高置信，冲突时并列呈现` |
 
-`asset_classes` 与 `horizon` 不设闭集，写清含义即可。`indicators` 只接受 `type: indicator` 的条目 id；`related` 接受任意 type 的条目 id。
+`asset_classes`、`horizon` 与 `tags` 不设闭集，写清含义即可。`indicators` 只接受 `type: indicator` 的条目 id；`related` 接受任意 type 的条目 id。
+
+### 4.1 frequency（决策频率）
+
+`frequency` 描述策略**多久做一次决策**（信号计算/选股/再平衡的节奏），与 `horizon`（单笔持有或观察多久）正交：日度信号、持有数月的策略写 `frequency: daily` + `horizon: 数周至数月`。闭集取值：
+
+| 取值 | 含义 |
+| --- | --- |
+| `hft` | 高频实时：tick/分钟级以下，依赖盘口与低延迟执行 |
+| `intraday` | 日内：盘中决策（如打板、日内择时），可含 T+1 约束下的尾盘决策 |
+| `daily` | 日线：每日收盘后计算信号，次日执行 |
+| `weekly` | 周线：每周决策/再平衡 |
+| `monthly` | 月线：每月决策/再平衡 |
+| `quarterly` | 季度：每季度决策/再平衡 |
+| `event` | 事件驱动：由离散事件触发（财报、公告、指数调仓等），无固定节奏 |
+
+跨市场通用策略不设 `any` 取值：`markets` 逐一列出已论证适用的市场。
+
+### 4.2 completeness（完善程度）
+
+`completeness` 描述规则要素的齐全与可代码化程度，供采集入库时分级，与 `status`（验证状态）正交：规则齐全但未验证的条目是 `full_rules` + `candidate`。strategy 条目建议必填；knowledge/indicator 可选。
+
+| 取值 | 含义 |
+| --- | --- |
+| `full_rules` | 选股（或标的池）、入场、出场、仓位四要素齐全，阈值明确，可直接代码化 |
+| `partial_rules` | 有明确规则但缺要素或阈值（如只有选股没有仓位，或参数依赖主观判断） |
+| `idea_only` | 只有思路/主张，无可执行规则 |
+
+### 4.3 tags（自由标签）
+
+`tags` 承载闭集字段覆盖不了的分类维度：策略家族（`trend-following` / `mean-reversion` / `cross-sectional` / `factor-combo` / `limit-up` / `small-cap` / `seasonal` / `risk-parity`）、来源类型（`paper` / `community` / `oss-repo`）、执行约束（`t-plus-1` / `capacity-limited`）等。标签写短词，含义在正文可追溯；不要重复 `markets`/`frequency`/`status` 已表达的信息。
 
 ## 5. 按 type 的额外字段
 
