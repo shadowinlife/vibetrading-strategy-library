@@ -1,0 +1,44 @@
+{
+  "confirm3": {
+    "window": [
+      "2024-01-02",
+      "2026-09-01"
+    ],
+    "strategy": {
+      "total_return": 0.05953,
+      "cagr": 0.021944,
+      "max_drawdown": -0.161488,
+      "sharpe": 0.2253
+    },
+    "engine_mdd": -0.1614882284223049,
+    "engine_annual": 0.0228135940811946,
+    "trade_count": 4,
+    "flips": 8,
+    "avg_invested": 0.7114448520040281,
+    "mdd_reduces": false
+  },
+  "cross1": {
+    "window": [
+      "2024-01-02",
+      "2026-09-01"
+    ],
+    "strategy": {
+      "total_return": 0.129028,
+      "cagr": 0.046609,
+      "max_drawdown": -0.156435,
+      "sharpe": 0.3691
+    },
+    "engine_mdd": -0.1564347609979263,
+    "engine_annual": 0.0484791066543004,
+    "trade_count": 8,
+    "flips": 16,
+    "avg_invested": 0.7109533229970051,
+    "mdd_reduces": true
+  },
+  "benchmark_buy_and_hold": {
+    "total_return": 0.361772,
+    "cagr": 0.122899,
+    "max_drawdown": -0.156635,
+    "sharpe": 0.7364
+  }
+}

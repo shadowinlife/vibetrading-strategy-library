@@ -1,0 +1,495 @@
+{
+  "claim": "指数级 MA250 年线择时相对买入持有降低最大回撤（timing MDD < B&H MDD），不要求跑赢收益",
+  "data": {
+    "source": "tushare index_daily",
+    "code": "000300.SH",
+    "caliber": "价格指数（不含分红），与条目引用 zpyztech 实测同口径",
+    "evaluation_window": "2015-01-05 → 2026-09-01",
+    "warmup_from": "2013-06-03"
+  },
+  "variants": {
+    "confirm3": {
+      "run": "lib-st0020-confirm3",
+      "confirm_days": 3,
+      "commission_rate": 0.0005,
+      "engine_metrics": {
+        "total_return": -0.0292132982191236,
+        "annual_return": -0.0026319528498782,
+        "max_drawdown": -0.4852440993581095,
+        "sharpe": 0.0667239505681893,
+        "calmar": -0.0054,
+        "sortino": 0.0876,
+        "trade_count": 17,
+        "avg_holding_days": 95.9,
+        "win_rate": 0.1764705882352941,
+        "risk_xray_avg_invested": 0.5740915270291742
+      },
+      "strategy_perf": {
+        "total_return": -0.048368,
+        "cagr": -0.004245,
+        "max_drawdown": -0.485244,
+        "sharpe": 0.0559
+      },
+      "target_flips": 33,
+      "entry_fills": 17,
+      "halves": {
+        "first_half": {
+          "start": "2015-01-05",
+          "end": "2020-11-02",
+          "total_return": 0.018107,
+          "cagr": 0.003085,
+          "max_drawdown": -0.461538,
+          "sharpe": 0.1144
+        },
+        "second_half": {
+          "start": "2020-11-03",
+          "end": "2026-09-01",
+          "total_return": -0.076391,
+          "cagr": -0.013547,
+          "max_drawdown": -0.395874,
+          "sharpe": -0.0471
+        }
+      },
+      "year_returns": {
+        "2015": -0.169732,
+        "2016": -0.037319,
+        "2017": 0.205765,
+        "2018": -0.099361,
+        "2019": 0.110825,
+        "2020": 0.123266,
+        "2021": -0.081021,
+        "2022": 0.0,
+        "2023": -0.14027,
+        "2024": -0.076228,
+        "2025": 0.207059,
+        "2026": -0.038995
+      },
+      "year_mdd": {
+        "2015": -0.441183,
+        "2016": -0.074877,
+        "2017": -0.060612,
+        "2018": -0.161356,
+        "2019": -0.134464,
+        "2020": -0.164537,
+        "2021": -0.181895,
+        "2022": 0.0,
+        "2023": -0.15488,
+        "2024": -0.115101,
+        "2025": -0.104457,
+        "2026": -0.109257
+      },
+      "sub_2016_2026": {
+        "start": "2016-01-04",
+        "end": "2026-09-01",
+        "total_return": 0.146175,
+        "cagr": 0.012882,
+        "max_drawdown": -0.395874,
+        "sharpe": 0.1664
+      },
+      "sub_2022": {
+        "start": "2022-01-04",
+        "end": "2022-12-30",
+        "total_return": 0.0,
+        "cagr": 0.0,
+        "max_drawdown": 0.0,
+        "sharpe": 0.0
+      },
+      "mdd_vs_bh_full": -0.018283,
+      "mdd_reduces_full": false,
+      "mdd_reduces_by_window": {
+        "first_half": true,
+        "second_half": true,
+        "sub_2016_2026": true,
+        "sub_2022": true
+      }
+    },
+    "cross1": {
+      "run": "lib-st0020-cross1",
+      "confirm_days": 1,
+      "commission_rate": 0.0005,
+      "engine_metrics": {
+        "total_return": 0.1674600298966131,
+        "annual_return": 0.0138578508771385,
+        "max_drawdown": -0.401681350607274,
+        "sharpe": 0.1664637474516181,
+        "calmar": 0.0345,
+        "sortino": 0.2249,
+        "trade_count": 28,
+        "avg_holding_days": 57.9,
+        "win_rate": 0.1428571428571428,
+        "risk_xray_avg_invested": 0.5715266645467746
+      },
+      "strategy_perf": {
+        "total_return": 0.144425,
+        "cagr": 0.011642,
+        "max_drawdown": -0.401681,
+        "sharpe": 0.1556
+      },
+      "target_flips": 55,
+      "entry_fills": 28,
+      "halves": {
+        "first_half": {
+          "start": "2015-01-05",
+          "end": "2020-11-02",
+          "total_return": 0.135538,
+          "cagr": 0.022056,
+          "max_drawdown": -0.401681,
+          "sharpe": 0.215
+        },
+        "second_half": {
+          "start": "2020-11-03",
+          "end": "2026-09-01",
+          "total_return": -0.004123,
+          "cagr": -0.000709,
+          "max_drawdown": -0.308686,
+          "sharpe": 0.0614
+        }
+      },
+      "year_returns": {
+        "2015": -0.064143,
+        "2016": -0.056706,
+        "2017": 0.20599,
+        "2018": -0.09263,
+        "2019": 0.144026,
+        "2020": 0.092835,
+        "2021": -0.066039,
+        "2022": 0.0,
+        "2023": -0.143486,
+        "2024": 0.044224,
+        "2025": 0.166564,
+        "2026": -0.063
+      },
+      "year_mdd": {
+        "2015": -0.363345,
+        "2016": -0.074954,
+        "2017": -0.060664,
+        "2018": -0.155141,
+        "2019": -0.134547,
+        "2020": -0.180435,
+        "2021": -0.15277,
+        "2022": 0.0,
+        "2023": -0.15537,
+        "2024": -0.109799,
+        "2025": -0.104782,
+        "2026": -0.130082
+      },
+      "sub_2016_2026": {
+        "start": "2016-01-04",
+        "end": "2026-09-01",
+        "total_return": 0.222863,
+        "cagr": 0.019056,
+        "max_drawdown": -0.308686,
+        "sharpe": 0.2114
+      },
+      "sub_2022": {
+        "start": "2022-01-04",
+        "end": "2022-12-30",
+        "total_return": 0.0,
+        "cagr": 0.0,
+        "max_drawdown": 0.0,
+        "sharpe": 0.0
+      },
+      "mdd_vs_bh_full": 0.06528,
+      "mdd_reduces_full": true,
+      "mdd_reduces_by_window": {
+        "first_half": true,
+        "second_half": true,
+        "sub_2016_2026": true,
+        "sub_2022": true
+      }
+    },
+    "confirm3_cost10": {
+      "run": "lib-st0020-confirm3-cost10",
+      "confirm_days": 3,
+      "commission_rate": 0.001,
+      "engine_metrics": {
+        "total_return": -0.04624421057373,
+        "annual_return": -0.0041998338139838,
+        "max_drawdown": -0.4919671104088592,
+        "sharpe": 0.0569680962541172,
+        "calmar": -0.0085,
+        "sortino": 0.0748,
+        "trade_count": 17,
+        "avg_holding_days": 95.9,
+        "win_rate": 0.1764705882352941,
+        "risk_xray_avg_invested": 0.5734451274092657
+      },
+      "strategy_perf": {
+        "total_return": -0.06454,
+        "cagr": -0.005708,
+        "max_drawdown": -0.491967,
+        "sharpe": 0.0464
+      },
+      "target_flips": 33,
+      "entry_fills": 17,
+      "halves": {
+        "first_half": {
+          "start": "2015-01-05",
+          "end": "2020-11-02",
+          "total_return": 0.01118,
+          "cagr": 0.00191,
+          "max_drawdown": -0.462278,
+          "sharpe": 0.108
+        },
+        "second_half": {
+          "start": "2020-11-03",
+          "end": "2026-09-01",
+          "total_return": -0.085849,
+          "cagr": -0.015288,
+          "max_drawdown": -0.400062,
+          "sharpe": -0.0617
+        }
+      },
+      "year_returns": {
+        "2015": -0.170508,
+        "2016": -0.038682,
+        "2017": 0.205528,
+        "2018": -0.100632,
+        "2019": 0.110377,
+        "2020": 0.120333,
+        "2021": -0.081353,
+        "2022": 0.0,
+        "2023": -0.144674,
+        "2024": -0.077665,
+        "2025": 0.205116,
+        "2026": -0.040342
+      },
+      "year_mdd": {
+        "2015": -0.440894,
+        "2016": -0.074796,
+        "2017": -0.060557,
+        "2018": -0.162486,
+        "2019": -0.134578,
+        "2020": -0.165524,
+        "2021": -0.181636,
+        "2022": 0.0,
+        "2023": -0.158799,
+        "2024": -0.11606,
+        "2025": -0.104509,
+        "2026": -0.109897
+      },
+      "sub_2016_2026": {
+        "start": "2016-01-04",
+        "end": "2026-09-01",
+        "total_return": 0.12775,
+        "cagr": 0.011344,
+        "max_drawdown": -0.400062,
+        "sharpe": 0.1547
+      },
+      "sub_2022": {
+        "start": "2022-01-04",
+        "end": "2022-12-30",
+        "total_return": 0.0,
+        "cagr": 0.0,
+        "max_drawdown": 0.0,
+        "sharpe": 0.0
+      },
+      "mdd_vs_bh_full": -0.025006,
+      "mdd_reduces_full": false,
+      "mdd_reduces_by_window": {
+        "first_half": true,
+        "second_half": true,
+        "sub_2016_2026": true,
+        "sub_2022": true
+      }
+    },
+    "cross1_cost10": {
+      "run": "lib-st0020-cross1-cost10",
+      "confirm_days": 1,
+      "commission_rate": 0.001,
+      "engine_metrics": {
+        "total_return": 0.1348200222940354,
+        "annual_return": 0.0113055696737947,
+        "max_drawdown": -0.4033524867807675,
+        "sharpe": 0.1510230587379034,
+        "calmar": 0.028,
+        "sortino": 0.2039,
+        "trade_count": 28,
+        "avg_holding_days": 57.9,
+        "win_rate": 0.1428571428571428,
+        "risk_xray_avg_invested": 0.5708394673978715
+      },
+      "strategy_perf": {
+        "total_return": 0.113051,
+        "cagr": 0.009232,
+        "max_drawdown": -0.403352,
+        "sharpe": 0.1405
+      },
+      "target_flips": 55,
+      "entry_fills": 28,
+      "halves": {
+        "first_half": {
+          "start": "2015-01-05",
+          "end": "2020-11-02",
+          "total_return": 0.122844,
+          "cagr": 0.020086,
+          "max_drawdown": -0.403352,
+          "sharpe": 0.2044
+        },
+        "second_half": {
+          "start": "2020-11-03",
+          "end": "2026-09-01",
+          "total_return": -0.020469,
+          "cagr": -0.003543,
+          "max_drawdown": -0.317456,
+          "sharpe": 0.0393
+        }
+      },
+      "year_returns": {
+        "2015": -0.065405,
+        "2016": -0.058989,
+        "2017": 0.205369,
+        "2018": -0.094701,
+        "2019": 0.143535,
+        "2020": 0.08822,
+        "2021": -0.066475,
+        "2022": 0.0,
+        "2023": -0.150218,
+        "2024": 0.039474,
+        "2025": 0.165212,
+        "2026": -0.065284
+      },
+      "year_mdd": {
+        "2015": -0.36359,
+        "2016": -0.074742,
+        "2017": -0.060519,
+        "2018": -0.156925,
+        "2019": -0.134611,
+        "2020": -0.183779,
+        "2021": -0.153128,
+        "2022": 0.0,
+        "2023": -0.161579,
+        "2024": -0.109686,
+        "2025": -0.104668,
+        "2026": -0.131712
+      },
+      "sub_2016_2026": {
+        "start": "2016-01-04",
+        "end": "2026-09-01",
+        "total_return": 0.190945,
+        "cagr": 0.01653,
+        "max_drawdown": -0.317456,
+        "sharpe": 0.1927
+      },
+      "sub_2022": {
+        "start": "2022-01-04",
+        "end": "2022-12-30",
+        "total_return": 0.0,
+        "cagr": 0.0,
+        "max_drawdown": 0.0,
+        "sharpe": 0.0
+      },
+      "mdd_vs_bh_full": 0.063609,
+      "mdd_reduces_full": true,
+      "mdd_reduces_by_window": {
+        "first_half": true,
+        "second_half": true,
+        "sub_2016_2026": true,
+        "sub_2022": true
+      }
+    }
+  },
+  "benchmark_buy_and_hold": {
+    "total_return": 0.266343,
+    "cagr": 0.020467,
+    "max_drawdown": -0.466961,
+    "sharpe": 0.2058,
+    "halves": {
+      "first_half": {
+        "start": "2015-01-05",
+        "end": "2020-11-02",
+        "total_return": 0.296383,
+        "cagr": 0.045561,
+        "max_drawdown": -0.466961,
+        "sharpe": 0.3121
+      },
+      "second_half": {
+        "start": "2020-11-03",
+        "end": "2026-09-01",
+        "total_return": -0.034771,
+        "cagr": -0.006056,
+        "max_drawdown": -0.456026,
+        "sharpe": 0.056
+      }
+    },
+    "year_returns": {
+      "2015": 0.024568,
+      "2016": -0.045829,
+      "2017": 0.206039,
+      "2018": -0.263431,
+      "2019": 0.379536,
+      "2020": 0.255054,
+      "2021": -0.062142,
+      "2022": -0.212725,
+      "2023": -0.11749,
+      "2024": 0.161991,
+      "2025": 0.211901,
+      "2026": -0.022533
+    },
+    "year_mdd": {
+      "2015": -0.434846,
+      "2016": -0.193811,
+      "2017": -0.060675,
+      "2018": -0.318774,
+      "2019": -0.134915,
+      "2020": -0.160795,
+      "2021": -0.181897,
+      "2022": -0.286525,
+      "2023": -0.215132,
+      "2024": -0.144059,
+      "2025": -0.104915,
+      "2026": -0.104861
+    },
+    "sub_2016_2026": {
+      "start": "2016-01-04",
+      "end": "2026-09-01",
+      "total_return": 0.329303,
+      "cagr": 0.027067,
+      "max_drawdown": -0.456026,
+      "sharpe": 0.2413
+    },
+    "sub_2022": {
+      "start": "2022-01-04",
+      "end": "2022-12-30",
+      "total_return": -0.212725,
+      "cagr": -0.215466,
+      "max_drawdown": -0.286525,
+      "sharpe": -1.1207
+    },
+    "convention": "首评估 bar 开盘建仓、末日收盘、零成本、同 ohlcv artifact"
+  },
+  "cost_sensitivity": {
+    "confirm3": {
+      "commission_0.05pct": {
+        "total_return": -0.048368,
+        "cagr": -0.004245,
+        "max_drawdown": -0.485244,
+        "sharpe": 0.0559
+      },
+      "commission_0.10pct": {
+        "total_return": -0.06454,
+        "cagr": -0.005708,
+        "max_drawdown": -0.491967,
+        "sharpe": 0.0464
+      },
+      "cagr_delta": -0.001463,
+      "mdd_delta": -0.006723
+    },
+    "cross1": {
+      "commission_0.05pct": {
+        "total_return": 0.144425,
+        "cagr": 0.011642,
+        "max_drawdown": -0.401681,
+        "sharpe": 0.1556
+      },
+      "commission_0.10pct": {
+        "total_return": 0.113051,
+        "cagr": 0.009232,
+        "max_drawdown": -0.403352,
+        "sharpe": 0.1405
+      },
+      "cagr_delta": -0.00241,
+      "mdd_delta": -0.001671
+    }
+  }
+}

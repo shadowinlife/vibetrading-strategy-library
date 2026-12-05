@@ -7,6 +7,9 @@ vt_artifact_id: art_a3d7249540c7
 markets: [ashare]
 asset_classes: [equity, index]
 horizon: 日度信号，数周至数月的仓位状态
+frequency: daily
+completeness: full_rules
+tags: [margin-divergence, sentiment, escape-top]
 indicators: [in-0003]
 related: [kn-0001]
 sources:
@@ -20,7 +23,7 @@ signal_definition: "margin_t = 沪市融资余额（东财 datacenter stock_marg
 intended_use: A 股大盘顶部风险择时 overlay：杠杆资金高位接盘而指数动能衰竭时降低风险暴露，供 kn-0001 拥挤度判断落地为可测仓位规则。
 limitations: research_only（2026-11-26 batch-1 验证，未转正）：有界信号已逐字实现并跑通——启动即存档东财沪市两融快照（2000 行，2018-08-24→2026-11-25，防起点漂移）+ sina 上证日线，120 日新高背离共 244 个触发日（与 in-0003 首轮逐字一致）、首个定义日 2019-02-26。研究级指数模拟（指数不可交易，无 T+1/手数/涨跌停，0.05%/边）2018-08→2026-11 累计 +35.92%、最大回撤 -24.72%（指数买入持有 +27.38%/-27.27%）、Sharpe 0.32（B&H 0.26），前后半段均正且前半跑赢；实盘代理 510050.SH（VT china_a 引擎，ETF 免印花税）+19.04%、回撤 -40.77%（ETF B&H +13.52%/-44.32%）。但预测主张的统计分离不稳健：事件研究 fwd20 触发日均值 -0.31% vs 非触发 +0.60%（naive t=-3.27，重叠夸大），非重叠（≥60 交易日间隔，14 事件）均值反转为 +2.03% vs 对照 -0.07%（t=+1.98、p=0.061，方向翻转）、Newey-West t=-1.62（不显著）；fwd60 非重叠 -0.78% vs +1.08%（t=-0.93、p=0.36，不显著），仅 Newey-West（lag=60）t=-2.98 显著——naive 强显著被非重叠检验推翻，60 日 NW 显著但事件数少功效低。已知缺陷（保留）：本条目是镜像 margin_divergence 的免费源代理而非原信号（原口径需全市场成交截面，blocked_by_data），两者口径不同结论不可互换；仅沪市口径；东财 2000 行上限使起点漂移（已存档快照）；指数不可交易，研究级模拟无市场微观结构约束；510050 代理存在跟踪差与折溢价、sina ETF 日线不复权（分红未计）；510300 日线仅 2024-04 起可得（东财限流、腾讯 640 行），未纳入对照；0.5 降仓幅度为操作化默认。结论只适用于有界版本，不外推到镜像原口径信号、深市/两市。引用必须标注"未验证，仅供参考"。
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 沪市两融背离触发减仓的 A 股择时（escape-top margin_divergence 免费源操作化）

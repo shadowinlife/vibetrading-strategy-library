@@ -7,6 +7,9 @@ vt_artifact_id: art_0230f67c6c76
 markets: [us]
 asset_classes: [equity]
 horizon: 月度（按月份窗口持有）
+frequency: monthly
+completeness: full_rules
+tags: [seasonal, calendar]
 sources:
   - title: Vibe-Trading 公开仓 seasonal 技能文件（月份效应信号逻辑与默认参数 bullish_months=[1,2,3,11,12]/bearish_months=[5,6,7,8,9]；2026-11-26 经 raw.githubusercontent.com 核对与本地一致）
     url: https://github.com/HKUDS/Vibe-Trading/blob/main/agent/src/skills/seasonal/SKILL.md
@@ -18,7 +21,7 @@ signal_definition: "target_weight(month m) = 1.0 若 m ∈ {1,2,3,11,12}；0 若
 intended_use: 日历效应（月份效应）的仅多头择时框架，用于美股大盘 ETF 的月度仓位决策参考；统计规律而非确定性信号，样本量警示见技能与 limitations。
 limitations: research_only（2026-11-26 batch-1 验证，未转正，预期证据弱已证实）：日历信号已逐字实现并跑通——SPY 仅多头月份效应 2014-09→2026-11 累计 +44.00%、年化 3.03%、最大回撤 -33.72%、Sharpe 0.30、13 笔，但技能默认看多月组合在本窗口无正向边际：147 个月度观测中看多月 {1,2,3,11,12} 均值 +0.86% 反而低于其他月 +1.27%（Welch t=-0.56、p=0.58，方向相反、不显著），最佳月为 7 月 +3.13%（默认看空月）与 11 月 +3.16%；同期 SPY 买入持有 +337.23%，策略大幅跑输。Sell-in-May（11–4 月持有）变体 +84.99%（Sharpe 0.43）优于默认组合但仍远跑输买入持有。已知缺陷（保留）：日历效应是统计规律且可能随市场结构衰减，12 年窗口仅约 147 个月度观测、5 个看多月，显著性检验功效低（naive t 不可靠）；技能默认月份组合无文献出处，本条目不冒充文献结论，验证已对照经典 Sell-in-May 变体；仅多头版丢弃看空月做空腿；单一标的 SPY 未测跨市场；A 股春季躁动变体因 ETF 日线未实证本轮未纳入；月内无风控，黑天鹅月满仓承受全部回撤（2020-03 在 3 月看多月内）；年约 10 次满仓切换 5bps/边年成本约 1%。结论只适用于有界版本，不外推到任意日历效应、技能多空原版、其他市场。引用必须标注"未验证，仅供参考"。
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 月份效应日历择时（VT seasonal 技能仅多头操作化）

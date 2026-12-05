@@ -34,7 +34,11 @@ vibetrading-strategy-library/
 │   └── strategy-library/
 │       └── SKILL.md           # 引导技能：回答前先查库
 ├── docs/
-│   └── agents-patch.md        # 可直接插入镜像 AGENTS.md 的章节
+│   ├── agents-patch.md        # 可直接插入镜像 AGENTS.md 的章节
+│   ├── swarm-roadmap.md       # 长程任务拆解：采集→入库→验证→自动化的独立小问题
+│   └── strategy-list.md       # 持有策略列表（由 index.json 生成，勿手编）
+├── scripts/
+│   └── gen_strategy_list.py   # 持有列表生成器（先跑 library.py index）
 └── tests/                     # 校验器与 CLI 的单元测试
 ```
 
@@ -53,7 +57,7 @@ vibetrading-strategy-library/
 | `blocked_by_data` | 缺数据无法验证 | 必须说明缺什么数据，不能当成否定结论 |
 | `blocked_by_permission` | 缺权限无法验证 | 必须说明缺什么权限，不能当成否定结论 |
 
-验证流水线已恢复（2026-11-26），首轮 9 条种子条目判定见各条目状态与 evidence（5 条 validated、4 条 research_only，证据随仓入库于 [evidence/](evidence/)）。新录入条目仍从 `candidate` 起步，状态流转只在验证阶段发生且必须附证据。引用 escape-top 已验证信号时，可注明"其子信号两融背离(margin_divergence)/波动扩张(volatility_atr_expansion)已在镜像仓通过 7 门验证"；本库条目的已验证表述一律以条目自身 status 与 evidence 为准。
+验证流水线已恢复（2026-11-26），首轮 9 条种子条目判定见各条目状态与 evidence（证据随仓入库于 [evidence/](evidence/)）。新录入条目仍从 `candidate` 起步，状态流转只在验证阶段发生且必须附证据。**当前全库状态分布与持有清单以 [docs/strategy-list.md](docs/strategy-list.md)（由 index.json 生成）为准。** 引用 escape-top 已验证信号时，可注明"其子信号两融背离(margin_divergence)/波动扩张(volatility_atr_expansion)已在镜像仓通过 7 门验证"；本库条目的已验证表述一律以条目自身 status 与 evidence 为准。
 
 escape-top 参考（镜像仓公开技能文件）：https://github.com/shadowinlife/vibetrading-opencode-instruct/blob/main/skills/escape-top-microstructure/SKILL.md
 
@@ -95,7 +99,7 @@ python3 library.py validate
 python3 library.py index
 ```
 
-在校验通过后生成 `index.json`，每个条目记录 `id`、`type`、`title`、`status`、`markets`、`path`、`keywords`。校验不通过时不生成索引。
+在校验通过后生成 `index.json`，每个条目记录 `id`、`type`、`title`、`status`、`markets`、`frequency`、`completeness`、`tags`、`path`、`keywords`（未声明 frequency/completeness 的条目输出 null，tags 输出空数组）。校验不通过时不生成索引。
 
 ### search
 
@@ -154,7 +158,7 @@ python3 -m unittest discover -s tests -v
 
 ## 诚实声明
 
-种子条目的来源真实可查。验证流水线已于 2026-11-26 恢复并完成首轮 9 条判定：5 条 validated（附随仓证据）、4 条 research_only（未验证，仅供参考）；逐条判定与局限见各条目及 [evidence/](evidence/)。validated 不等于推荐，引用必须连同 limitations；不构成投资建议。库提供判断框架与历史经验，不提供当前市场数字；当前数字必须由量化工具（VT）取数。
+种子条目的来源真实可查。验证流水线已于 2026-11-26 恢复；逐条判定与局限见各条目及 [evidence/](evidence/)，当前全库状态分布见 [docs/strategy-list.md](docs/strategy-list.md)。validated 不等于推荐，引用必须连同 limitations；不构成投资建议。库提供判断框架与历史经验，不提供当前市场数字；当前数字必须由量化工具（VT）取数。
 
 ## License
 

@@ -42,7 +42,11 @@ CJK_RE: Final = re.compile(r"[一-鿿㐀-䶿]")
 STATUSES: Final = frozenset(
     {"candidate", "validated", "research_only", "rejected", "blocked_by_data", "blocked_by_permission"}
 )
-MARKETS: Final = frozenset({"ashare", "hk", "us", "crypto"})
+MARKETS: Final = frozenset({"ashare", "hk", "us", "crypto", "futures"})
+# frequency = decision cadence, NOT holding period (horizon); see schema.md §4.
+FREQUENCIES: Final = frozenset({"hft", "intraday", "daily", "weekly", "monthly", "quarterly", "event"})
+# completeness levels are a review contract defined in schema.md §4.
+COMPLETENESS: Final = frozenset({"full_rules", "partial_rules", "idea_only"})
 VALID_TYPES: Final = frozenset({"knowledge", "strategy", "indicator"})
 PREFIX_TO_TYPE: Final = {"kn": "knowledge", "st": "strategy", "in": "indicator"}
 
@@ -249,6 +253,20 @@ def _validate_optional_common(fm: Frontmatter, errors: list[str]) -> None:
             errors.append("asset_classes: must be a list of non-empty strings")
     if "horizon" in fm and not _nonempty_str(fm["horizon"]):
         errors.append("horizon: must be a non-empty string")
+    if "frequency" in fm:
+        value = fm["frequency"]
+        if not isinstance(value, str) or value not in FREQUENCIES:
+            errors.append(
+                "frequency: must be one of hft, intraday, daily, weekly, monthly, quarterly, event"
+            )
+    if "completeness" in fm:
+        value = fm["completeness"]
+        if not isinstance(value, str) or value not in COMPLETENESS:
+            errors.append("completeness: must be one of full_rules, partial_rules, idea_only")
+    if "tags" in fm:
+        value = fm["tags"]
+        if not isinstance(value, list) or not all(_nonempty_str(x) for x in value):
+            errors.append("tags: must be a list of non-empty strings")
     if "indicators" in fm:
         value = fm["indicators"]
         if not isinstance(value, list) or not all(
@@ -338,7 +356,7 @@ def validate_entry(fm: Frontmatter, dir_spec: DirSpec | None) -> list[str]:
         else:
             for market in markets:
                 if not isinstance(market, str) or market not in MARKETS:
-                    errors.append(f"markets: invalid market {market!r} (allowed: ashare, hk, us, crypto)")
+                    errors.append(f"markets: invalid market {market!r} (allowed: ashare, hk, us, crypto, futures)")
 
     _validate_sources(fm, errors)
 
@@ -479,6 +497,9 @@ def build_index(lib: Library) -> dict[str, object]:  # noqa: DICT_OK - JSON docu
                 "title": title,
                 "status": fm["status"],
                 "markets": fm["markets"],
+                "frequency": fm.get("frequency"),
+                "completeness": fm.get("completeness"),
+                "tags": fm.get("tags", []),
                 "path": entry.rel,
                 "keywords": entry_keywords(title, entry.body, fm),
             }

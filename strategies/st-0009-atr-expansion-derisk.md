@@ -7,6 +7,9 @@ vt_artifact_id: art_54e4d3fd37ed
 markets: [us, hk, crypto]
 asset_classes: [equity, crypto]
 horizon: 日度信号，数周至数月的仓位状态
+frequency: daily
+completeness: full_rules
+tags: [volatility, risk-management, escape-top]
 related: [st-0001]
 sources:
   - title: 镜像仓 escape-top-microstructure 技能文件（volatility_atr_expansion 信号族定义与 VALIDATED 分类；沿用 in-0003/kn-0001 的来源登记）
@@ -19,7 +22,7 @@ signal_definition: "TR_t = max(high_t - low_t, |high_t - close_{t-1}|, |low_t - 
 intended_use: 顶部风险风控 overlay：在波动扩张期把趋势/持有仓位减半，用于美股/港股/加密单一资产的回撤控制决策参考，与 st-0001 趋势框架互补。
 limitations: research_only（2026-11-26 batch-1 验证，未转正）：信号与两态仓位已逐字实现并在三市场真实数据跑通，但"波动扩张降仓控制回撤"的迁移主张仅部分获支持——US（SPY）回撤控制显著：SMA 版 2016-08→2026-11 累计 +238.67%、最大回撤 -24.82%（买入持有 -33.72%）、Sharpe 0.92（买入持有 0.83），扩张期占评估 bar 18.8%，2022 -16.22% vs 买入持有 -18.65%；HK（0700.HK）边际：回撤 -69.08% vs 买入持有 -72.80%（仅降 3.7pp）、Sharpe 0.30 反低于买入持有 0.35、累计 +55.55% vs +82.06%；crypto（BTC-USDT）主回撤未控：最大回撤 -76.40% 与买入持有完全相同，2022 全年零扩张 bar（信号在崩盘后才触发，错过主跌），累计 +978.87% vs +1036.45%。Wilder(RMA) 平滑变体敏感性（必做已做）：US 差 -1.2pp（可忽略）、HK 差 +15.1pp、crypto 差 +57.4pp（US 外显著，平滑口径不可互换）。已知缺陷（保留）：镜像 7 门验证对象是上证综指前瞻回撤，本条目迁移到 US/HK/crypto 单一资产并映射 0.5/1.0 两态仓位，迁移有效性仅 US 获支持；0.5 降仓幅度为操作化默认未优化；500 日暖机使有效评估缩短（US/HK 自 2016-08/09、crypto 自 2019-04；ATR 百分位需 500 个已定义 ATR20 值，首个定义 bar 为第 519 根，暖机期维持 1.0）；每市场单一标的未测组合效应；80 百分位阈值与 500/250 窗口未做阈值敏感性；三市场均跑输买入持有绝对收益（价值在回撤控制，且仅 US 显著）。结论只适用于有界版本，不外推到"镜像信号在 A 股已验证 ⇒ 本仓位策略在 US/HK/crypto 有效"。引用必须标注"未验证，仅供参考"。
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # ATR 与已实现波动率联合扩张降仓（escape-top volatility_atr_expansion 操作化）

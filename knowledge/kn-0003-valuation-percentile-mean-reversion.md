@@ -6,6 +6,7 @@ status: research_only
 markets: [ashare, us, hk]
 asset_classes: [equity]
 horizon: 中长期（1–5 年）
+tags: [valuation, mean-reversion, percentile]
 indicators: [in-0001]
 related: [kn-0001, kn-0002]
 sources:
@@ -18,7 +19,7 @@ sources:
 intended_use: 以行业 PE/PB/股息率的历史分位判断估值贵贱与未来收益压力，用于行业比较、选股过滤与长期配置参考。
 limitations: research_only（2026-11-26 首轮实证，主张未获强支持）：已做美国总量 CAPE 10 年滚动分位 vs 前向实际总收益检验（Shiller 公开数据 1871-2023）——10 年前向 Pearson 仅 -0.11（极端分位组方向正确：最低组 8.1% vs 最高组 5.6%，中间组非单调），5 年前向相关近零（+0.03）；行业横截面主张本身未直接检验（免费源行业估值历史深度不足，in-0001 仅约 3 年窗口）；Campbell-Shiller 为美国总量证据，行业外推待实证；分位窗口长度敏感；高分位不等于立即下跌，低分位可能是价值陷阱。引用必须标注"未验证，仅供参考"。
 created: 2026-11-25
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 估值分位与未来收益（均值回归）

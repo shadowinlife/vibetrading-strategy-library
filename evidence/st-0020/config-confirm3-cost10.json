@@ -1,0 +1,17 @@
+{
+  "source": "tushare",
+  "codes": ["000300.SH"],
+  "start_date": "2013-06-01",
+  "end_date": "2026-09-01",
+  "evaluation_start_date": "2015-01-01",
+  "interval": "1D",
+  "engine": "daily",
+  "initial_cash": 100000000,
+  "position_adjustment": "hold",
+  "commission_rate": 0.001,
+  "commission_min": 5.0,
+  "stamp_tax": 0.0,
+  "transfer_fee": 0.0,
+  "slippage": 0.0005,
+  "signal_parameters": {"ma_window": 250, "confirm_days": 3}
+}

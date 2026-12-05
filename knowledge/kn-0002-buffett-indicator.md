@@ -6,6 +6,7 @@ status: validated
 markets: [us, ashare, hk]
 asset_classes: [equity]
 horizon: 长期（10 年以上回报预期）
+tags: [valuation, buffett-indicator]
 indicators: [in-0002]
 sources:
   - title: "Warren Buffett on the stock market（Fortune，2001-12-10，巴菲特与 Carol Loomis 合作整理）"
@@ -21,7 +22,7 @@ evidence:
     artifact: evidence/kn-0002/us_buffett_ratio_annual.csv
     date: 2026-11-26
 created: 2026-11-25
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 巴菲特指标（股市总市值/GDP）与长期估值

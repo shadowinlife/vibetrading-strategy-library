@@ -7,6 +7,9 @@ vt_artifact_id: art_c845980d81aa
 markets: [us]
 asset_classes: [equity, bond, commodity, reit, currency]
 horizon: 月度（1 个月持有，滚动）
+frequency: monthly
+completeness: full_rules
+tags: [momentum, time-series, asset-allocation]
 related: [st-0002]
 sources:
   - title: "Moskowitz, T. J., Ooi, Y. H., & Pedersen, L. H. (2012). Time series momentum. Journal of Financial Economics 104(2): 228-250"
@@ -22,7 +25,7 @@ signal_definition: "excess_i(m) = Π(1+r_i,t) - Π(1+r_BIL,t)，t ∈ 过去 12 
 intended_use: 跨资产时间序列动量框架：以自身过去 12 个月超额收益符号决定多空（有界版仅多头），用于美股账户跨资产月度轮动决策参考。
 limitations: research_only（2026-11-26 batch-2 验证，未转正）：机制已逐字实现并在真实数据跑通——八 ETF+BIL 仅多头 TSMOM 2014-09→2026-11 累计 +101.58%、年化 5.91%、最大回撤 -17.20%、Sharpe 0.73、403 笔、盈利因子 2.78、平均仓位 97.1%（11 个月份 30% 上限约束致余额持现金），但相对 passive 基准无统计分离：同期八资产等权月度再平衡 +112.95%（回撤 -20.42%、Sharpe 0.69），月度收益差 -0.046%/月（非重叠 146 月，Newey-West lag1 t=-0.29、lag3 t=-0.30）——TSMOM 择时边际与等权不可区分；绝对收益大幅跑输 SPY 买入持有 +338.02%（回撤 -33.72%、Sharpe 0.78）；回撤略低于等权（-17.20% vs -20.42%）但无分离检验支持其系统性；2022 股债双杀 -5.87%（回撤 -9.69%）vs 等权 -8.45%/SPY -18.65%，熊市段小幅回避；前后半段 +18.23%/+71.22%。多空研究级敏感性（sign<0 做空，借券成本未建模）累计 -5.51%（回撤 -29.66%、Sharpe -0.02、634 笔）——做空腿在本 ETF 宇宙与本窗口（2014-2026 趋势牛市）摧毁价值，原文多空对称主张在有界版本被方向性反驳（仅研究级，借券成本未建模）。已知缺陷（保留）：原文宇宙为 58 个期货（24 商品+12 交叉汇率+9 股指+13 国债期货，1965-2009），有界版本为 8 个美股 ETF 代理，资产覆盖与期货展期/保证金收益结构完全不同，结论不可外推回原文；仅多头版丢弃做空腿，收益特征与原文不同；超额收益用 BIL ETF 代理无风险利率，代理误差未测；逆波动率仓位用 60 日已实现波动率代理原文 ex-ante 波动率；单资产 30% 上限为操作化默认（候选不足 4 只时上限使权重和 <1、余额持现金，验证中 11 个月份触发）；UUP 美元 ETF 与原文交叉汇率期货口径不同；ETF 池存在幸存者偏差（当前存续 ETF）；现金收益按 0 计。结论只适用于有界版本（8 ETF/仅多头/60 日波动/30% 上限/次日开盘执行），不外推到 58 期货宇宙、多空原版、原文 ex-ante 波动率口径。引用必须标注"未验证，仅供参考"。
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 时间序列动量 12-1（Moskowitz-Ooi-Pedersen 2012，ETF 仅多头操作化）
