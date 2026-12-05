@@ -1,0 +1,349 @@
+{
+  "entry": "st-0015",
+  "grade": "bounded daily approximation; D+1 11:28/14:50 intraday exit NOT reproducible",
+  "window": [
+    "2016-01-01",
+    "2026-12-03"
+  ],
+  "caliber": {
+    "signal": "raw OHLC + stk_limit actual prices",
+    "return": "hfq total return (raw*adj_factor)",
+    "cost_round_trip_frac": 0.00302,
+    "slippage_per_side": 0.001,
+    "commission_rate": 0.00025,
+    "transfer_fee": 1e-05,
+    "stamp_tax_sell": 0.0005,
+    "commission_min_5CNY": "ignored at full-position notional"
+  },
+  "fill_model": {
+    "entry": "buy at D open (low-open 3-4%, NOT limit-up queue); fillable if D tradable; never price-blocked (open>limit-down)",
+    "exit": "D+1 close proxy for 14:50; hold if D+1 closes limit-up (strategy choice) or limit-down/suspended (can't sell); cap 20 bars",
+    "yaogu_reference": "ksmarisa520/AShare-yaogu-screening: 506 first-board samples/14 days, assume-all-fill +1.44%/trade vs actually-fillable -0.06%/trade (limit-up QUEUE entry tax; our low-open entry avoids the worst of it)"
+  },
+  "counts": {
+    "raw_signals": 377,
+    "mirror_amount_ge_1e8": 316,
+    "universe_stock_days": 7691087,
+    "firstboard_stock_days": 106057,
+    "signal_days": 298
+  },
+  "headline": {
+    "r_d1_close_net": {
+      "n": 375,
+      "mean": 0.009997,
+      "median": 0.003737,
+      "std": 0.059387,
+      "win_rate": 0.5387,
+      "t_naive": 3.2598,
+      "p_naive": 0.001217
+    },
+    "r_d1_open_net": {
+      "n": 375,
+      "mean": 0.007335,
+      "median": 0.00429,
+      "std": 0.045499,
+      "win_rate": 0.5387,
+      "t_naive": 3.1221,
+      "p_naive": 0.001936
+    },
+    "r_d1_high_net": {
+      "n": 375,
+      "mean": 0.042637,
+      "median": 0.032507,
+      "std": 0.058856,
+      "win_rate": 0.8053,
+      "t_naive": 14.0285,
+      "p_naive": 0.0
+    },
+    "r_exit_net_strategy": {
+      "n": 377,
+      "mean": 0.010176,
+      "median": 0.002841,
+      "std": 0.065565,
+      "win_rate": 0.5332,
+      "t_naive": 3.0135,
+      "p_naive": 0.002758
+    },
+    "r_d1_close_gross": {
+      "n": 375,
+      "mean": 0.013017,
+      "median": 0.006757,
+      "std": 0.059387,
+      "win_rate": 0.56,
+      "t_naive": 4.2446,
+      "p_naive": 2.8e-05
+    }
+  },
+  "baseline_comparison": {
+    "universe_daily_mean": -0.001674,
+    "firstboard_daily_mean": -0.002399,
+    "signal_day_mean": 0.008655,
+    "excess_vs_universe_day_paired": {
+      "n": 296,
+      "mean": 0.009652,
+      "median": 0.001413,
+      "std": 0.051859,
+      "win_rate": 0.5135,
+      "t_naive": 3.202,
+      "p_naive": 0.001514
+    },
+    "excess_nw_lag2": {
+      "mean": 0.009652,
+      "t_nw": 3.0992,
+      "se": 0.003114,
+      "lag": 2,
+      "n": 296
+    },
+    "low_open_only_rp_gt05": {
+      "n": 1586,
+      "mean": -0.004682,
+      "median": -0.010022,
+      "std": 0.07166,
+      "win_rate": 0.4269,
+      "t_naive": -2.6021,
+      "p_naive": 0.009353
+    },
+    "rp_only_gap_outside": {
+      "n": 20402,
+      "mean": -0.000771,
+      "median": -0.006626,
+      "std": 0.062618,
+      "win_rate": 0.4549,
+      "t_naive": -1.7583,
+      "p_naive": 0.078703
+    }
+  },
+  "statistical_robustness": {
+    "naive_per_event": {
+      "n": 375,
+      "mean": 0.009997,
+      "median": 0.003737,
+      "std": 0.059387,
+      "win_rate": 0.5387,
+      "t_naive": 3.2598,
+      "p_naive": 0.001217
+    },
+    "naive_caveat": "per-event t inflated by same-day cross-sectional correlation and 1-day overlap",
+    "day_aggregated": {
+      "n": 296,
+      "mean": 0.008655,
+      "median": 0.003487,
+      "std": 0.055028,
+      "win_rate": 0.5439,
+      "t_naive": 2.706,
+      "p_naive": 0.007206
+    },
+    "day_aggregated_exit": {
+      "n": 298,
+      "mean": 0.008341,
+      "median": 0.002658,
+      "std": 0.059305,
+      "win_rate": 0.5369,
+      "t_naive": 2.4281,
+      "p_naive": 0.015773
+    },
+    "non_overlapping_spacing2": {
+      "n": 309,
+      "mean": 0.010804,
+      "median": 0.003737,
+      "std": 0.060058,
+      "win_rate": 0.5437,
+      "t_naive": 3.1623,
+      "p_naive": 0.001721
+    },
+    "excess_nw_lag2": {
+      "mean": 0.009652,
+      "t_nw": 3.0992,
+      "se": 0.003114,
+      "lag": 2,
+      "n": 296
+    },
+    "non_overlapping_n_days": 249
+  },
+  "fillability": {
+    "entry_fill_rate": 1.0,
+    "d1_limit_up_hold_frac": 0.0451,
+    "d1_blocked_frac": 0.0292,
+    "exit_reason_counts": {
+      "normal": 377
+    },
+    "mean_hold_mkt_days": 1.149,
+    "assume_all_fill_mean": 0.009997,
+    "fillable_strategy_exit_mean": 0.010176
+  },
+  "subperiods": {
+    "weak_market": {
+      "r_d1_close_net": {
+        "n": 251,
+        "mean": 0.011965,
+        "median": 0.005527,
+        "std": 0.063519,
+        "win_rate": 0.5578,
+        "t_naive": 2.9844,
+        "p_naive": 0.003123
+      },
+      "r_exit_net": {
+        "n": 253,
+        "mean": 0.011642,
+        "median": 0.004586,
+        "std": 0.071553,
+        "win_rate": 0.5494,
+        "t_naive": 2.5879,
+        "p_naive": 0.010216
+      },
+      "n_days": 192
+    },
+    "hot_market": {
+      "r_d1_close_net": {
+        "n": 124,
+        "mean": 0.006013,
+        "median": -0.000173,
+        "std": 0.049992,
+        "win_rate": 0.5,
+        "t_naive": 1.3393,
+        "p_naive": 0.18294
+      },
+      "r_exit_net": {
+        "n": 124,
+        "mean": 0.007185,
+        "median": -0.000177,
+        "std": 0.051361,
+        "win_rate": 0.5,
+        "t_naive": 1.5577,
+        "p_naive": 0.121882
+      },
+      "n_days": 106
+    },
+    "first_half": {
+      "r_d1_close_net": {
+        "n": 147,
+        "mean": 0.008127,
+        "median": 0.00264,
+        "std": 0.054857,
+        "win_rate": 0.5238,
+        "t_naive": 1.7963,
+        "p_naive": 0.074509
+      },
+      "r_exit_net": {
+        "n": 148,
+        "mean": 0.008774,
+        "median": 0.002658,
+        "std": 0.056395,
+        "win_rate": 0.527,
+        "t_naive": 1.8927,
+        "p_naive": 0.060369
+      },
+      "n_days": 128
+    },
+    "second_half": {
+      "r_d1_close_net": {
+        "n": 228,
+        "mean": 0.011202,
+        "median": 0.005063,
+        "std": 0.062221,
+        "win_rate": 0.5482,
+        "t_naive": 2.7185,
+        "p_naive": 0.007063
+      },
+      "r_exit_net": {
+        "n": 229,
+        "mean": 0.011082,
+        "median": 0.003977,
+        "std": 0.070968,
+        "win_rate": 0.5371,
+        "t_naive": 2.363,
+        "p_naive": 0.018968
+      },
+      "n_days": 170
+    },
+    "calendar_years": {
+      "2016": {
+        "n": 23,
+        "mean_d1_close_net": -0.013699,
+        "win_rate": 0.3478,
+        "mean_exit_net": -0.010761
+      },
+      "2017": {
+        "n": 14,
+        "mean_d1_close_net": 0.021224,
+        "win_rate": 0.7143,
+        "mean_exit_net": 0.021178
+      },
+      "2018": {
+        "n": 42,
+        "mean_d1_close_net": 0.009725,
+        "win_rate": 0.5238,
+        "mean_exit_net": 0.007204
+      },
+      "2019": {
+        "n": 37,
+        "mean_d1_close_net": 0.014956,
+        "win_rate": 0.5946,
+        "mean_exit_net": 0.014923
+      },
+      "2020": {
+        "n": 20,
+        "mean_d1_close_net": 0.009098,
+        "win_rate": 0.5,
+        "mean_exit_net": 0.016989
+      },
+      "2021": {
+        "n": 23,
+        "mean_d1_close_net": 0.016232,
+        "win_rate": 0.4783,
+        "mean_exit_net": 0.016195
+      },
+      "2022": {
+        "n": 56,
+        "mean_d1_close_net": 0.019453,
+        "win_rate": 0.6786,
+        "mean_exit_net": 0.017193
+      },
+      "2023": {
+        "n": 12,
+        "mean_d1_close_net": 0.022073,
+        "win_rate": 0.5833,
+        "mean_exit_net": 0.025078
+      },
+      "2024": {
+        "n": 41,
+        "mean_d1_close_net": 0.004946,
+        "win_rate": 0.4878,
+        "mean_exit_net": 0.005293
+      },
+      "2025": {
+        "n": 22,
+        "mean_d1_close_net": 0.008426,
+        "win_rate": 0.5455,
+        "mean_exit_net": 0.007131
+      },
+      "2026": {
+        "n": 87,
+        "mean_d1_close_net": 0.00574,
+        "win_rate": 0.4828,
+        "mean_exit_net": 0.006697
+      }
+    }
+  },
+  "mirror_amount_sensitivity": {
+    "n": 316,
+    "r_d1_close_net": {
+      "n": 314,
+      "mean": 0.01055,
+      "median": 0.004006,
+      "std": 0.058621,
+      "win_rate": 0.5414,
+      "t_naive": 3.189,
+      "p_naive": 0.001572
+    },
+    "r_exit_net": {
+      "n": 316,
+      "mean": 0.010718,
+      "median": 0.003205,
+      "std": 0.066261,
+      "win_rate": 0.5348,
+      "t_naive": 2.8754,
+      "p_naive": 0.00431
+    }
+  }
+}
