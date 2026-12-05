@@ -21,7 +21,7 @@
 2. strategy-library 技能包自带的 `library/` 子目录（技能加载时给出的 Base directory 下）。
 3. 镜像约定路径 `/opt/strategy-library`。
 
-检索 `python3 library.py search <词...>`；查看条目 `python3 library.py show <id>`；也可直接读 `index.json`（字段：id/type/title/status/markets/path/keywords）。中文子串、英文分词、大小写不敏感，多词 AND。
+检索 `python3 library.py search <词...>`；查看条目 `python3 library.py show <id>`；也可直接读 `index.json`（字段：id/type/title/status/markets/frequency/completeness/tags/path/keywords）。中文子串、英文分词、大小写不敏感，多词 AND。
 
 ### 与专项技能的分工
 

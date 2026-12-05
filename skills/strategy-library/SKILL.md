@@ -35,7 +35,7 @@ python3 library.py search 拥挤 波动      # 多词 AND
 python3 library.py show kn-0001
 ```
 
-也可以直接读 `index.json`，每个条目含 `id`、`type`、`title`、`status`、`markets`、`path`、`keywords`。`index.json` 缺失或条目有变动时，先运行 `python3 library.py index`。
+也可以直接读 `index.json`，每个条目含 `id`、`type`、`title`、`status`、`markets`、`frequency`、`completeness`、`tags`、`path`、`keywords`（未声明 frequency/completeness 为 null，tags 为空数组）。`index.json` 缺失或条目有变动时，先运行 `python3 library.py index`。
 
 检索语义：中文按子串匹配，英文按分词匹配，大小写不敏感；多个词之间为 AND，全部命中才返回。
 
@@ -47,9 +47,11 @@ python3 library.py show kn-0001
 
 适用性：
 
-- `markets` 必须覆盖问题所在市场（`ashare` / `hk` / `us` / `crypto`）。
+- `markets` 必须覆盖问题所在市场（`ashare` / `hk` / `us` / `crypto` / `futures`）。
 - `asset_classes` 与标的类型匹配，例如个股、指数、ETF。
 - `horizon` 与问题的持有或观察周期匹配，日内结论不要套用长周期条目。
+- `frequency`（决策频率：hft/intraday/daily/weekly/monthly/quarterly/event）与问题的执行节奏匹配；高频/日内条目不得用于日线级别的决策，反之亦然。
+- `completeness`（full_rules/partial_rules/idea_only）提示可执行程度：`partial_rules` 与 `idea_only` 只能作为研究线索，补全规则前不得直接执行。
 
 状态纪律：
 
