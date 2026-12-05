@@ -7,6 +7,9 @@ vt_artifact_id: art_9fd3b4e601cf
 markets: [us]
 asset_classes: [equity, bond, commodity, reit]
 horizon: 月度（10 月均线状态持续期）
+frequency: monthly
+completeness: full_rules
+tags: [trend-following, gtaa, asset-allocation]
 related: [st-0001]
 sources:
   - title: "Faber, M. T. (2007). A Quantitative Approach to Tactical Asset Allocation. The Journal of Wealth Management 9(4): 69-79（Crossref 卷期页码；作者 PDF 页眉写 Spring 2007，差异已注明）"
@@ -41,7 +44,7 @@ evidence:
     artifact: evidence/st-0003/holdout/analysis.json
     date: 2026-11-27
 created: 2026-11-26
-updated: 2026-11-27
+updated: 2026-12-04
 ---
 
 # Faber 10 月均线 GTAA 五资产择时（文献操作化）

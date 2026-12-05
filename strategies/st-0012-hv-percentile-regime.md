@@ -7,6 +7,9 @@ vt_artifact_id: art_fdcf4ee05adb
 markets: [us, crypto]
 asset_classes: [equity, crypto]
 horizon: 数周至数月（波动率状态持续期）
+frequency: daily
+completeness: full_rules
+tags: [volatility, regime]
 sources:
   - title: Vibe-Trading 公开仓 volatility 技能文件（HV 百分位信号逻辑与默认参数 hv_window=20/lookback=120/low_pct=20/high_pct=80；2026-11-26 经 raw.githubusercontent.com 核对与本地一致）
     url: https://github.com/HKUDS/Vibe-Trading/blob/main/agent/src/skills/volatility/SKILL.md
@@ -18,7 +21,7 @@ signal_definition: "ret_t = close_t/close_{t-1} - 1；HV_t = ret.rolling(20).std
 intended_use: 波动率均值回归的仅多头择时框架：低波状态建仓等待波动扩张，高波状态离场，用于美股/加密的方向性持仓决策参考（方向性主张弱，见 limitations）。
 limitations: research_only（2026-11-26 batch-2 验证，未转正；方向性主张先天弱，采集阶段预期兑现）：机制已逐字实现并在真实数据跑通，但核心方向性主张（低波状态前向收益高于高波状态）未获支持——SPY 前向 20 日收益低波态 +0.52%（n=784）vs 高波态 +1.54%（n=667），全重叠 Welch t=-4.13（p<0.001）看似显著反向，但非重叠 20-bar 步长抽样后低波 +0.83%（n=39）vs 高波 +0.53%（n=31）、Welch t=0.28（p=0.78）——分离消失，naive 显著为重叠窗口夸大（batch1 st-0010 教训重现）；BTC 低波态 -0.63%（n=795）vs 高波态 +5.12%（n=616），非重叠步长低波 -2.16%（n=45）vs 高波 +4.65%（n=34）、t=-2.12（p=0.037）——crypto 方向性主张被显著反向证据反驳（低波阴跌/高波超跌反弹）。交易结果：SPY 版 2014-09→2026-11 累计 +147.23%、年化 7.69%、最大回撤 -16.68%、Sharpe 0.82、23 笔、盈利因子 6.92、48 次状态翻转——跑输 SPY 买入持有 +338.02%（回撤 -33.72%、Sharpe 0.78），回撤减半与 2022 回避（-1.83% vs -18.65%）是高波离场的机械副产品而非低波溢价；BTC 版 2018-04→2026-11 累计 -79.63%（回撤 -84.44%、Sharpe -0.26、25 笔、49 次翻转）vs BTC 买入持有 +561.45%——灾难性跑输，低波建仓在 BTC 趋势阴跌段持续接刀。状态抖动成本（零成本变体对照）：US 5.75pp、crypto 1.59pp 累计收益拖累。已知缺陷（保留）：技能自身明示"波动率不是方向"，方向性收益主张先天弱；仅多头版丢弃高波做空腿，收益特征与技能原版不同；百分位窗口 120 日较短，状态切换频繁（US 48/crypto 49 次翻转）；HV 对跳空与单日极端收益敏感；crypto 年化因子 365 与股票 252 不同（百分位信号对因子不变，HV 绝对值跨市场不可比）；单一标的未测组合；20/120/20/80 参数未做敏感性；yfinance 复权与 OKX 不复权口径不同。结论只适用于有界版本（SPY/BTC 单标的/仅多头两态/技能默认参数），不外推到技能多空原版、"低波必然上涨"的方向性主张、其他标的或参数。引用必须标注"未验证，仅供参考"。
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 历史波动率百分位低波建仓（VT volatility 技能仅多头操作化）

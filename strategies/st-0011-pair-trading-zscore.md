@@ -7,6 +7,9 @@ vt_artifact_id: art_5d125bf93669
 markets: [us, crypto]
 asset_classes: [equity, crypto]
 horizon: 数日至数周（单笔持有至比值回归）
+frequency: daily
+completeness: full_rules
+tags: [pair-trading, mean-reversion, market-neutral]
 sources:
   - title: Vibe-Trading 公开仓 pair-trading 技能文件（信号逻辑与默认参数 lookback=60/entry_z=2.0/exit_z=0.5；2026-11-26 经 raw.githubusercontent.com 核对与本地一致）
     url: https://github.com/HKUDS/Vibe-Trading/blob/main/agent/src/skills/pair-trading/SKILL.md
@@ -18,7 +21,7 @@ signal_definition: "ratio_t = close_A_t / close_B_t（inner join 对齐）；mea
 intended_use: 同行业高相关标的（美股 KO/PEP）与主流加密对（BTC/ETH）的比值均值回归交易框架，用于市场中性 sleeve 的决策参考。
 limitations: rejected（2026-11-26 batch-2 验证，有界版本被证据反驳）：双语义×双对四套真实回测均无正向边际，均值回归前提（协整）在两对均不成立。KO/PEP Engle-Granger（log 价格 OLS 残差 ADF，AIC 选 lag）：全历史 t=+0.26（n=3384）、评估窗口 t=+0.32（n=3076）——残差单位根，比值趋势性漂移不回归（日收益相关 0.705 仅相关不协整）；BTC/ETH：全历史 t=-1.42、评估窗口 t=-2.46（5% 临界 -2.78、10% 临界 -2.49，均不协整）。交易结果（US 5bps/边、crypto taker 0.1%/边+引擎默认滑点 0.05%，借券/资金费率未建模）：KO/PEP 状态机版 2014-09→2026-11 累计 -19.76%（回撤 -26.51%、Sharpe -0.29、52 笔配对往返、单笔均值 -0.39%、t=-1.09、盈利因子 0.82、胜率 57.7% 但亏单更大、6 次 60 日强制平仓）；KO/PEP 无状态版 +0.81%（115 笔、单笔均值 +0.01%、t=0.14，与零不可区分）；BTC/ETH 状态机版 2018-01→2026-11 累计 -66.58%（回撤 -68.24%、47 笔、单笔均值 -1.80%、t=-1.67）；BTC/ETH 无状态版 -69.24%（回撤 -70.67%、101 笔、单笔均值 -0.88%、t=-2.35、p=0.021 显著为负）。双语义差异巨大（US 状态机−无状态 = -20.57pp；crypto +2.66pp），技能文字与示例代码不可互换。判定只针对有界版本（KO/PEP 与 BTC/ETH 两对、60/2.0/0.5 参数、等权 50/50、60 日强制平仓）：均值回归主张在这两对本窗口被反驳（无协整+无正向边际+crypto 显著负），不外推到任意"高相关标的对"、其他参数、精确对冲比率版本；也不反驳技能示例代码本身（无状态版 US 与零不可区分）。已知缺陷（保留）：等权 50/50 非精确对冲比率，比值漂移时残留方向暴露；美股借券成本/可得性未建模，加密永续资金费率未建模，做空腿收益为研究级口径（实际净收益可能更低）；60 日窗口对结构性断点无防护；60 日强制平仓为操作化默认；ETH-USDT OKX 历史深度探测至 2017-10-10 可得（评估窗口自 2017-12-01 起两对齐全）。引用必须标注"已验证被拒，不可用于交易决策"。
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 配对交易比值 Z-score 均值回归（VT pair-trading 技能操作化）

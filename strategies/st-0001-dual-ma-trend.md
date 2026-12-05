@@ -6,6 +6,9 @@ status: validated
 markets: [us, hk, crypto]
 asset_classes: [equity, crypto]
 horizon: 数周至数月
+frequency: daily
+completeness: full_rules
+tags: [trend-following, moving-average]
 vt_artifact_id: art_fbaba2c8fdf6
 sources:
   - title: "Brock, Lakonishok & LeBaron (1992), Simple Technical Trading Rules and the Stochastic Properties of Stock Returns, Journal of Finance 47(5): 1731-1764"
@@ -43,7 +46,7 @@ evidence:
     artifact: evidence/st-0001/holdout/analysis.json
     date: 2026-11-27
 created: 2026-11-25
-updated: 2026-11-27
+updated: 2026-12-04
 ---
 
 # 双均线趋势跟随（20/60 日均线）

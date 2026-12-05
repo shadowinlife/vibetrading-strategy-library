@@ -7,6 +7,9 @@ vt_artifact_id: art_3228369add16
 markets: [us]
 asset_classes: [equity]
 horizon: 1 个月（月度滚动）
+frequency: monthly
+completeness: full_rules
+tags: [reversal, cross-sectional]
 related: [st-0002]
 sources:
   - title: "Jegadeesh, N. (1990). Evidence of Predictable Behavior of Security Returns. The Journal of Finance 45(3): 881-898（月度一阶负自相关；1 月滞后极端十分位价差 1.99%/月、组合预测 2.49%/月，1934-1987；全文经 repec.udesa 镜像 JSTOR PDF 读取）"
@@ -19,7 +22,7 @@ signal_definition: "reversal_signal_i(m) = r_i(m-1)（过去 1 个月总收益�
 intended_use: 美股短期（1 月）截面反转框架：买入上月输家等待均值回归，与 st-0002（12-1 截面动量）形成期限结构对照，用于月度选股决策参考。
 limitations: research_only（2026-11-26 batch-2 验证，未转正）：机制已逐字实现并在真实数据跑通，但原文反转溢价在大盘池消失（采集阶段已预警的核心风险兑现）——无成本研究级 losers-minus-winners 月均价差 -0.18%/月（147 个非重叠月，2014-09→2026-11；naive t=-0.39、p=0.70；Newey-West lag1 t=-0.41、lag3 t=-0.42），与零不可区分且点估计方向相反（losers 前向 1.42%/月 vs winners 1.60%/月），原文 +1.99%/月（1934-1987 全市场含小盘）在本有界池无支持；January 子样本 +2.58%/月（n=12，低功效）vs 非 January -0.43%/月，与原文"除 1 月外价差减弱"方向一致但样本过小；前半段 +0.46%/月、后半段 -0.81%/月（衰减）。交易版（仅多头 losers，5bps/边）累计 +404.07%、年化 14.16%、最大回撤 -50.16%、Sharpe 0.65、6175 笔、盈利因子 1.34——跑输等权池基准 +493.56%（年化 15.70%、回撤 -36.90%、Sharpe 0.94），回撤深 13pp、Sharpe 低 0.29；跑赢 SPY 买入持有 +338.02% 但回撤 -50.16% vs -33.72%、Sharpe 0.65 vs 0.78，风险调整后无优势；2022 策略 -28.93%（回撤 -32.75%）vs 等权池 -10.81%/SPY -18.65%——losers 接刀在熊市放大亏损。已知缺陷（保留）：原文样本为 1934-1987 NYSE/AMEX 全市场（含小盘），有界版本为 S&P500 当前成分 503 只大盘股快照——反转效应在小盘/低流动性股更强，大盘池弱化甚至消失已证实，且存在幸存者偏差（当前成分快照应用于全历史，晚上市成分自数据可得日起进入）；仅多头版丢弃做空 winners 腿，原文价差主张以无成本研究级检验（已做）；1 月形成期未跳最近周（原文月度口径）；January 效应未单独建模；月度全换仓换手成本高（6175 笔）；未做成本敏感性。结论只适用于有界版本（S&P500 大盘快照/仅多头/1 月形成/等权 5% 上限），不外推到全市场小盘池、多空原版、周度反转。引用必须标注"未验证，仅供参考"。
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 短期反转 1 月（Jegadeesh 1990，S&P500 仅多头操作化）

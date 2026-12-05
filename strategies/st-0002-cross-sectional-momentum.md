@@ -7,6 +7,9 @@ vt_artifact_id: art_b8d077aa5958
 markets: [us, hk]
 asset_classes: [equity]
 horizon: 3–12 个月（经典 6 个月）
+frequency: monthly
+completeness: full_rules
+tags: [momentum, cross-sectional]
 sources:
   - title: "Jegadeesh & Titman (1993), Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency, Journal of Finance 48(1): 65-91"
     url: https://doi.org/10.1111/j.1540-6261.1993.tb04702.x
@@ -18,7 +21,7 @@ signal_definition: "formation_return = Π(1 + r_m) - 1，m ∈ [t-12, t-2]（跳
 intended_use: 股票截面选股与多空/指数增强框架，用于美股（证据充分）与港股（待验证）的中期持仓决策参考。
 limitations: research_only（2026-11-26 首轮验证，未转正）：机制已逐字实现并在真实数据跑通——美股 S&P500 池仅多头 winners（K=6 重叠、5% 单票上限）2014-08→2026-11 年化 21.7%、Sharpe 0.94、前后半段均强，但核心主张的直接检验（winners 减 losers 十分位价差）统计分离弱：1 月 ahead 月均价差 +0.11%（naive t=0.20）、6 月 ahead +2.2%（naive t=1.62，重叠窗口夸大显著性），美股强交易收益可能部分来自大盘科技股 regime 而非纯动量溢价；港股恒指池价差方向为正（6 月 ahead +5.0%）但仅多头交易版本跑输等权池（年化 9.4% vs 池 293.6% 累计，5% 上限+手数 rounding 致平均仓位仅 63%）；股票池为当前成分股快照，存在幸存者偏差；做空腿未建模（无借券成本数据）；JT(1993) 原文证据不构成对本池与窗口的验证。引用必须标注"未验证，仅供参考"。
 created: 2026-11-25
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # 截面动量（12-1 月）

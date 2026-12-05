@@ -7,6 +7,9 @@ vt_artifact_id: art_0c8cd7ac942e
 markets: [us]
 asset_classes: [equity]
 horizon: 数日（短期均值回归）
+frequency: daily
+completeness: full_rules
+tags: [mean-reversion, rsi]
 sources:
   - title: "Connors, L., & Alvarez, C. (2008). Short Term Trading Strategies That Work. TradingMarkets Publishing Group, 140pp, ISBN 978-0-9819239-0-1（出版年 2008-11-01 经 Amazon 产品页核对；常被引为 2009，差异已注明；书内正文未读）"
     url: https://www.amazon.com/dp/0981923909
@@ -21,7 +24,7 @@ signal_definition: "RSI(2) = Wilder RSI(period=2)（收盘日收益率）；MA20
 intended_use: 美股大盘 ETF 短期超卖均值回归框架：上升趋势中的 2 期 RSI 极端低位买入、回归 5 日均线离场，用于数日级持仓决策参考。
 limitations: research_only（2026-11-26 batch-1 验证，未转正）：机制已逐字实现并在真实数据跑通——SPY/QQQ/IWM 三 sleeve RSI(2)<10 + 200 日过滤 + 收盘上穿 5 日均线离场，2014-09→2026-11 累计 +23.73%、年化 1.76%、最大回撤 -17.99%、Sharpe 0.35、303 笔、盈利因子 1.37，但均值回归边际弱且成本脆弱：303 笔平均收益 +0.22%（naive t=1.95、p=0.053，跨 sleeve 日历重叠，未达 5% 显著）；同期三 ETF 等权买入持有 +346.71%，策略大幅跑输；成本敏感显著——滑点 5bps→10bps/边累计收益 +23.73%→+11.85%（拖累 11.9pp）。敏感性（必做已做）：入场 <5 变体 +22.22%（回撤 -12.25%、Sharpe 0.42、166 笔）；离场 RSI(2)>90 变体 +74.02%（Sharpe 0.60、227 笔，优于主规则但仍远跑输买入持有）；无 200 日过滤变体 +41.87%（回撤 -29.82%、426 笔）。已知缺陷（保留）：书内正文未读——阈值与离场规则来自 StockCharts ChartSchool 二手正典页（明确归属 Connors），10/90 只是书中梯度的一个陈述变体（常见实现版 <5），不得宣称 10/90 为"书唯一默认"；出版年 2008（常被引为 2009）已按 ISBN 纠正；有界版本仅 3 个 ETF，个股适用性未覆盖；无止损（文献主张）单笔尾部风险无界，200 日过滤破坏退出为操作化补丁；RSI(2) 对跳空与单日极端收益敏感。结论只适用于有界版本，不外推到书内未读其他阈值档、个股、无过滤版本。引用必须标注"未验证，仅供参考"。
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # Connors RSI(2) 均值回归（200 日均线过滤，文献操作化）

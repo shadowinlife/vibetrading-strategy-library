@@ -7,6 +7,9 @@ vt_artifact_id: art_8b068c163977
 markets: [us]
 asset_classes: [equity, bond]
 horizon: 月度（12 月动量状态持续期）
+frequency: monthly
+completeness: full_rules
+tags: [momentum, dual-momentum, asset-allocation]
 related: [st-0002]
 sources:
   - title: "Antonacci, G. Risk Premia Harvesting Through Dual Momentum. SSRN 2042750（2012-04 首发，2013-01 版逐字读取；发表于 Journal of Management & Entrepreneurship 2(1): 27-55, 2017-03——非 JPM 2016，简报猜测已纠正）"
@@ -22,7 +25,7 @@ signal_definition: "r_X(m) = 过去 12 个月总收益（复权收盘，月末�
 intended_use: 全球股票双动量轮动框架：相对动量选美股/非美股，绝对动量决定是否退守债券，用于美股账户月度配置决策参考。
 limitations: research_only（2026-11-26 batch-1 验证，未转正）：机制已逐字实现并在真实数据跑通——SPY/ACWX/AGG/BIL 双动量 2014-09→2026-11 累计 +115.96%、年化 6.51%、最大回撤 -33.72%、Sharpe 0.47、24 笔、盈利因子 3.18、23 次目标切换（SPY 66.8%/ACWX 20.4%/AGG 12.8% 时间），但核心主张（书副标题"更高收益更低风险"）未获支持：同期 SPY 买入持有 +338.02%（回撤 -33.72%、Sharpe 0.78）、60/40（SPY/AGG 月度再平衡）+172.72%（回撤 -21.59%、Sharpe 0.81）——GEM 绝对收益与 Sharpe 均跑输两个基准，最大回撤与 SPY 完全相同（-33.72%，2020-03 崩盘时满仓 SPY，月度动量来不及退守），"更低风险"不成立；fallback=BIL 变体（论文口径）+118.56%（与 AGG 版差 +2.6pp，敏感性可忽略）。已知缺陷（保留）：书内 GEM 页级规则未读——"美国综合债作为安全资产"来自出版方描述与二手摘要，非论文原文（论文 fallback 为 T-bills），验证结论不得标注为"书原文验证"；ACWX 代理论文 EAFE+、AGG 代理美国综合债、BIL 代理 3 月美债，代理误差未测；满仓单一资产无分散，跳空与换仓日风险集中；12 月窗口未做敏感性；相对动量平手取 SPY 为操作化默认（条目未指定）；论文发表载体 Journal of Management & Entrepreneurship 2017（非 JPM 2016）。结论只适用于有界版本，不外推到书内未读页级规则、论文 T-bill fallback 口径、其他形成期。引用必须标注"未验证，仅供参考"。
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 ---
 
 # Antonacci 双动量 GEM（美股/非美股/债券，文献操作化）

@@ -7,6 +7,9 @@ vt_artifact_id: art_12ebbf790ff0
 markets: [us]
 asset_classes: [equity, bond, commodity]
 horizon: 季度再平衡（长期配置）
+frequency: quarterly
+completeness: full_rules
+tags: [risk-parity, asset-allocation]
 sources:
   - title: Vibe-Trading 公开仓 asset-allocation 技能文件（risk_parity 优化器 lookback=60、季度再平衡 ±10% 阈值、无杠杆约束；2026-11-26 经 raw.githubusercontent.com 核对与本地一致）
     url: https://github.com/HKUDS/Vibe-Trading/blob/main/agent/src/skills/asset-allocation/SKILL.md
@@ -37,7 +40,7 @@ evidence:
     artifact: evidence/st-0014/holdout/analysis.json
     date: 2026-11-27
 created: 2026-11-26
-updated: 2026-11-27
+updated: 2026-12-04
 ---
 
 # 四资产 ETF 风险平价组合（VT asset-allocation risk_parity 操作化）
